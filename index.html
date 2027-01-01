@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="en" style="background:#0e1226;color:#161326;">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AFTER CURFEW: Midnight Academy</title>
+<meta name="description" content="A wizarding school dueling roguelite — sneak past prefects, master Y1–Y7 charms, and survive after curfew." />
+<meta property="og:title" content="AFTER CURFEW: Midnight Academy" />
+<meta property="og:description" content="Chain spells for Overcast, stack Sigils, and chase Endless high scores." />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="1798831148296.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="AFTER CURFEW: Midnight Academy" />
+<meta name="twitter:description" content="Chain spells for Overcast, stack Sigils, and chase Endless high scores." />
+<meta name="twitter:image" content="1798831148296.png" />
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #161326; --cream: #fff9ec; --cream-dim: #f2e6cf; --gold: #f5c249; }
+  html, body {
+    background-color: #0e1226 !important; color: #161326 !important;
+    font-family: 'Inter', system-ui, sans-serif;
+    margin: 0; padding: 0; min-height: 100vh; overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .font-pixel { font-family: 'Silkscreen', monospace; }
+  .magic-bg {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 16%, rgba(191, 219, 254, 0.22), transparent 46%),
+      radial-gradient(circle at 18% 30%, rgba(251, 191, 36, 0.18), transparent 30%),
+      radial-gradient(circle at 82% 26%, rgba(251, 191, 36, 0.18), transparent 30%),
+      linear-gradient(180deg, #131a3a 0%, #241e4a 56%, #182636 100%);
+  }
+  @keyframes bob { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
+  .sprite-bob { animation: bob 1.6s ease-in-out infinite; }
+  @keyframes floatCandle { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
+  .candle-float { animation: floatCandle 3.6s ease-in-out infinite; }
+  .candle-float-2 { animation: floatCandle 4.4s ease-in-out infinite 1.2s; }
+  @keyframes moteRise { 0% { opacity: 0; transform: translateY(10px); } 40% { opacity: 0.95; } 100% { opacity: 0; transform: translateY(-50px); } }
+  .mote { animation: moteRise 4s linear infinite; }
+  .cosmetic-pill { border: 2px solid var(--ink); border-radius: 0.75rem; padding: 0.35rem 0.55rem; font-size: 10px; font-weight: 800; background: #fff9ec; color: #161326; transition: transform 0.08s ease; }
+  .cosmetic-pill:active { transform: translateY(1px); }
+  .cosmetic-active { background: #ffe89e; box-shadow: 0 2px 0 var(--ink); }
+  .cosmetic-locked { opacity: 0.45; cursor: not-allowed; }
+  .telegraph-alert { border-color: #ef4444 !important; background: #fee2e2 !important; color: #7f1d1d !important; box-shadow: 0 0 0 2px rgba(239,68,68,0.35); }
+  .rarity-rare { box-shadow: inset 0 0 0 1.5px rgba(245,158,11,0.55), 0 4px 0 var(--ink); }
+  .rarity-epic { box-shadow: inset 0 0 0 1.5px rgba(168,85,247,0.6), 0 4px 0 var(--ink); }
+  @keyframes heavyHit { 0% { transform: scale(1); filter: brightness(1); } 30% { transform: scale(0.94) rotate(-2deg); filter: brightness(1.7); } 100% { transform: scale(1) rotate(0deg); filter: brightness(1); } }
+  .vfx-heavy { animation: heavyHit 0.3s ease; }
+  @keyframes bossFlash { 0% { opacity: 0; } 30% { opacity: 0.7; } 100% { opacity: 0; } }
+  .boss-flash-overlay { position: fixed; inset: 0; z-index: 46; pointer-events: none; background: radial-gradient(circle, rgba(239,68,68,0.45) 0%, rgba(15,23,42,0.85) 100%); animation: bossFlash 0.65s ease-out forwards; }
+  .premium-foil {
+    background-image: linear-gradient(125deg, rgba(255,216,107,0.14) 0%, rgba(255,255,255,0) 42%, rgba(192,132,252,0.14) 100%);
+  }
+  .spell-card {
+    background-image: linear-gradient(180deg, rgba(255,255,255,0.65) 0%, rgba(242,230,207,0.45) 100%);
+  }
+  .cream-card { background: var(--cream); border: 3px solid var(--ink); box-shadow: 0 6px 0 var(--ink), 0 12px 26px rgba(0,0,0,0.48); }
+  .dark-card { background: #1a1e38; color: #fff9ec; border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); }
+  .hud-pill { background: var(--cream); color: var(--ink); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); transition: transform 0.08s ease, box-shadow 0.08s ease; }
+  .hud-pill:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+  .btn-3d { border: 3px solid var(--ink); transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.1s ease; }
+  .btn-3d:hover:not(:disabled) { filter: brightness(1.05); }
+  .btn-3d:active:not(:disabled) { transform: translateY(3px); }
+  .btn-3d:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-red { background: linear-gradient(180deg, #f2555a 0%, #d42c37 100%); color: #fff; box-shadow: inset 0 2px 0 rgba(255,255,255,0.3), 0 4px 0 #7a141c; }
+  .btn-gold { background: linear-gradient(180deg, #ffd86b 0%, #e5a928 100%); color: var(--ink); box-shadow: inset 0 2px 0 rgba(255,255,255,0.45), 0 4px 0 #8a5e0c; }
+  .btn-blue { background: linear-gradient(180deg, #5294ff 0%, #2b65d9 100%); color: #fff; box-shadow: inset 0 2px 0 rgba(255,255,255,0.3), 0 4px 0 #16377a; }
+  .btn-green { background: linear-gradient(180deg, #3ac777 0%, #1f9452 100%); color: #fff; box-shadow: inset 0 2px 0 rgba(255,255,255,0.3), 0 4px 0 #0e4d29; }
+  .btn-purple { background: linear-gradient(180deg, #a366ff 0%, #7134d9 100%); color: #fff; box-shadow: inset 0 2px 0 rgba(255,255,255,0.3), 0 4px 0 #3f1882; }
+  .spell-card { background: var(--cream); color: var(--ink); border: 2.5px solid var(--ink); box-shadow: 0 4px 0 var(--ink); border-radius: 0.85rem; transition: transform 0.09s ease, box-shadow 0.09s ease; word-wrap: break-word; overflow-wrap: break-word; white-space: normal; }
+  .spell-card:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
+  .spell-card:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+  .spell-card:disabled { opacity: 0.45; cursor: not-allowed; }
+  .type-attack { border-top: 5px solid #ef4444; }
+  .type-ward   { border-top: 5px solid #0ea5e9; }
+  .type-skill  { border-top: 5px solid #9333ea; }
+  .type-hex    { border-top: 5px solid #16a34a; }
+  .sprite-frame { background: radial-gradient(circle at 50% 38%, #54629e 0%, #272f59 68%, #161a33 100%); border: 2.5px solid var(--ink); box-shadow: inset 0 2px 0 rgba(255,255,255,0.22); }
+  .boss-frame { box-shadow: 0 0 0 3px #f59e0b, 0 0 18px rgba(245,158,11,0.65), inset 0 2px 0 rgba(255,255,255,0.25) !important; }
+  .final-boss-frame { box-shadow: 0 0 0 3px #ef4444, 0 0 24px rgba(239,68,68,0.85), inset 0 2px 0 rgba(255,255,255,0.28) !important; }
+  .enraged-frame { box-shadow: 0 0 0 3px #ef4444, 0 0 18px rgba(239,68,68,0.75) !important; }
+  .cost-gem { background: #ffd86b; color: var(--ink); border: 2px solid var(--ink); }
+  .notif-dot { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: #ef4444; color: #fff; border: 2px solid var(--ink); font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .shake { animation: shake 0.25s ease; }
+  @keyframes vfxAttack { 0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.9), 0 6px 0 var(--ink); } 50% { box-shadow: 0 0 24px 8px rgba(251,191,36,0.85), 0 6px 0 var(--ink); } 100% { box-shadow: 0 6px 0 var(--ink); } }
+  .vfx-attack { animation: vfxAttack 0.35s ease; }
+  @keyframes vfxWard { 0% { box-shadow: 0 0 0 0 rgba(56,189,248,0.9), 0 6px 0 var(--ink); } 50% { box-shadow: 0 0 22px 8px rgba(56,189,248,0.75), 0 6px 0 var(--ink); } 100% { box-shadow: 0 6px 0 var(--ink); } }
+  .vfx-ward { animation: vfxWard 0.4s ease; }
+  @keyframes vfxHex { 0% { box-shadow: 0 0 0 0 rgba(168,85,247,0.9), 0 6px 0 var(--ink); } 50% { box-shadow: 0 0 22px 8px rgba(34,197,94,0.7), 0 6px 0 var(--ink); } 100% { box-shadow: 0 6px 0 var(--ink); } }
+  .vfx-hex { animation: vfxHex 0.4s ease; }
+  @keyframes boltFly {
+    0% { left: 22%; top: 34%; opacity: 1; transform: scale(1) rotate(0deg); }
+    65% { left: 74%; top: 28%; opacity: 1; transform: scale(1.35) rotate(180deg); }
+    100% { left: 82%; top: 30%; opacity: 0; transform: scale(0.4) rotate(360deg); }
+  }
+  .bolt-vfx { position: fixed; z-index: 45; pointer-events: none; animation: boltFly 0.34s ease-out forwards; }
+  @keyframes floatUp { 0% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -34px) scale(1.1); } }
+  .float-num { position: absolute; left: 50%; top: 26%; font-weight: 900; pointer-events: none !important; animation: floatUp 0.85s ease forwards; z-index: 40; text-shadow: 0 2px 0 #161326, 0 -1px 0 #161326, 1px 0 0 #161326, -1px 0 0 #161326; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(10, 12, 26, 0.84); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 50; }
+
+  #splashOverlay {
+    position: fixed; inset: 0; z-index: 80;
+    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px;
+    background: radial-gradient(circle at 50% 35%, #2a245c 0%, #111633 70%, #090c1d 100%);
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+    cursor: pointer; overflow: hidden;
+  }
+  @keyframes broomFly {
+    0%   { left: -28%; top: 68%; opacity: 0; transform: rotate(-22deg) scale(0.85); }
+    16%  { opacity: 1; }
+    52%  { left: 50%; top: 34%; opacity: 1; transform: rotate(-14deg) scale(1.08); }
+    88%  { left: 118%; top: 18%; opacity: 1; transform: rotate(-10deg) scale(0.95); }
+    100% { left: 128%; top: 14%; opacity: 0; transform: rotate(-10deg) scale(0.9); }
+  }
+  .broom-fly {
+    position: absolute; pointer-events: none; z-index: 82;
+    filter: drop-shadow(0 0 14px rgba(255, 216, 107, 0.85));
+    animation: broomFly 1.45s cubic-bezier(0.22, 0.8, 0.25, 1) forwards;
+  }
+  @keyframes wandSweep {
+    0%   { opacity: 0; transform: translate(-42px, 18px) rotate(-35deg) scale(0.7); }
+    35%  { opacity: 1; transform: translate(0px, 0px) rotate(12deg) scale(1.12); }
+    75%  { opacity: 1; transform: translate(26px, -10px) rotate(24deg) scale(1.02); }
+    100% { opacity: 0; transform: translate(48px, -18px) rotate(32deg) scale(0.85); }
+  }
+  .wand-sweep { animation: wandSweep 1.35s ease-out forwards; }
+  @keyframes titleReveal {
+    0%   { opacity: 0; transform: translateY(10px) scale(0.94); letter-spacing: 0.16em; }
+    100% { opacity: 1; transform: translateY(0) scale(1); letter-spacing: normal; }
+  }
+  .splash-title-anim { animation: titleReveal 0.8s ease-out 0.2s both; }
+  #splashOverlay.fade-out { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+  @keyframes sealPulse {
+    0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 10px rgba(255,216,107,0.55)); }
+    50% { transform: scale(1.07) rotate(3deg); filter: drop-shadow(0 0 24px rgba(167,139,250,0.9)); }
+  }
+  .seal-anim { animation: sealPulse 1.5s ease-in-out infinite; }
+  @keyframes barFill { 0% { width: 0%; } 100% { width: 100%; } }
+  .splash-bar-fill { height: 100%; background: linear-gradient(90deg, #ffd86b, #f43f5e, #a855f7); animation: barFill 1.15s ease-out forwards; }
+  @keyframes scorePop { 0% { transform: scale(1); } 45% { transform: scale(1.24); } 100% { transform: scale(1); } }
+  .score-pop { animation: scorePop 0.24s ease; }
+  @keyframes sparkleTwinkle { 0%, 100% { opacity: 0.2; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1.25); } }
+  .sparkle { position: fixed; pointer-events: none; z-index: 42; animation: sparkleTwinkle 0.6s ease forwards; }
+
+  @keyframes overcastPulse {
+    0% { opacity: 0; }
+    35% { opacity: 0.75; }
+    100% { opacity: 0; }
+  }
+  .overcast-aura {
+    position: fixed; inset: 0; z-index: 44; pointer-events: none;
+    box-shadow: inset 0 0 65px 18px rgba(251, 191, 36, 0.55), inset 0 0 120px 30px rgba(168, 85, 247, 0.35);
+    animation: overcastPulse 0.65s ease-out forwards;
+  }
+  @keyframes multFlare {
+    0% { transform: scale(1); color: #ffd86b; }
+    50% { transform: scale(1.32); color: #ffffff; }
+    100% { transform: scale(1); color: #ffd86b; }
+  }
+  .mult-flare { display: inline-block; animation: multFlare 0.32s ease; }
+</style>
+<link rel="icon" type="image/png" sizes="192x192" href="./1798831078702.png" />
+<meta name="theme-color" content="#131a3a" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" href="./1798831078702.png" />
+</head>
+<body class="min-h-screen flex flex-col relative">
+<div id="splashOverlay" onclick="dismissSplash()" ontouchstart="dismissSplash()" title="Tap to skip" aria-label="Loading After Curfew — tap to skip">
+  <div class="broom-fly" aria-hidden="true">
+    <svg width="108" height="36" viewBox="0 0 36 12" shape-rendering="crispEdges">
+      <rect x="1" y="3" width="4" height="6" fill="#d97706"/>
+      <rect x="5" y="2" width="3" height="8" fill="#f59e0b"/>
+      <rect x="8" y="4" width="3" height="4" fill="#fef08a"/>
+      <rect x="11" y="5" width="20" height="2" fill="#78350f"/>
+      <rect x="24" y="4" width="3" height="4" fill="#ef4444"/>
+      <rect x="31" y="4" width="3" height="3" fill="#fde047"/>
+      <rect x="34" y="5" width="2" height="2" fill="#ffffff"/>
+    </svg>
+  </div>
+  <div class="relative flex items-center justify-center">
+    <div class="seal-anim w-20 h-20 rounded-2xl border-4 border-[#ffd86b] bg-[#1c2142] flex items-center justify-center">
+      <svg width="48" height="48" viewBox="0 0 24 24" shape-rendering="crispEdges">
+        <rect x="11" y="2" width="2" height="20" fill="#ffd86b"/>
+        <rect x="2" y="11" width="20" height="2" fill="#ffd86b"/>
+        <rect x="6" y="6" width="12" height="12" fill="none" stroke="#c084fc" stroke-width="2"/>
+        <rect x="10" y="10" width="4" height="4" fill="#fff9ec"/>
+      </svg>
+    </div>
+    <div class="wand-sweep absolute -right-7 -top-4 pointer-events-none" aria-hidden="true">
+      <svg width="42" height="42" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="2" y="12" width="8" height="2" fill="#92400e" transform="rotate(-35 6 13)"/>
+        <rect x="10" y="3" width="3" height="3" fill="#fde047"/>
+        <rect x="13" y="1" width="2" height="2" fill="#ffffff"/>
+        <rect x="9" y="1" width="1" height="2" fill="#c084fc"/>
+      </svg>
+    </div>
+  </div>
+  <div class="splash-title-anim font-pixel text-lg text-[#fff9ec] tracking-wider drop-shadow-[0_3px_0_#161326]">AFTER CURFEW</div>
+  <div class="font-pixel text-[9px] text-[#ffd86b] tracking-widest">IGNITING LANTERNS...</div>
+  <div class="w-44 h-2.5 rounded-full bg-black/50 border-2 border-[#ffd86b]/70 overflow-hidden">
+    <div class="splash-bar-fill"></div>
+  </div>
+  <div class="font-pixel text-[8px] text-[#cbd5e1]/80 tracking-wider">TAP TO SKIP</div>
+</div>
+<div class="magic-bg">
+  <svg class="w-full h-full" preserveAspectRatio="xMidYMax slice" viewBox="0 0 360 720" shape-rendering="crispEdges">
+    <rect x="164" y="54" width="32" height="32" fill="#fef08a" opacity="0.25"/>
+    <rect x="169" y="59" width="22" height="22" fill="#fef9c3" opacity="0.65"/>
+    <path d="M100 720 V215 C100 120 180 72 180 72 C180 72 260 120 260 215 V720 Z" fill="#253269" opacity="0.5"/>
+    <path d="M114 720 V220 C114 136 180 92 180 92 C180 92 246 136 246 220 V720 Z" fill="none" stroke="#ffd86b" stroke-width="2" opacity="0.32"/>
+    <g class="candle-float">
+      <rect x="42" y="108" width="8" height="22" fill="#fef3c7"/><rect x="44" y="100" width="4" height="8" fill="#fbbf24"/><rect x="40" y="96" width="12" height="14" fill="#fde047" opacity="0.28"/>
+      <rect x="304" y="136" width="8" height="24" fill="#fef3c7"/><rect x="306" y="128" width="4" height="8" fill="#fbbf24"/><rect x="302" y="124" width="12" height="14" fill="#fde047" opacity="0.28"/>
+    </g>
+    <g class="candle-float-2">
+      <rect x="76" y="182" width="6" height="18" fill="#fef3c7"/><rect x="77" y="176" width="4" height="6" fill="#fbbf24"/>
+      <rect x="272" y="92" width="6" height="18" fill="#fef3c7"/><rect x="273" y="86" width="4" height="6" fill="#fbbf24"/>
+    </g>
+    <rect x="64" y="340" width="4" height="4" fill="#fde047" class="mote"/>
+    <rect x="284" y="380" width="4" height="4" fill="#c4b5fd" class="mote" style="animation-delay:1.1s"/>
+    <rect x="148" y="420" width="4" height="4" fill="#fde047" class="mote" style="animation-delay:2.1s"/>
+    <rect x="220" y="310" width="4" height="4" fill="#93c5fd" class="mote" style="animation-delay:0.6s"/>
+    <path d="M0 720 V624 H36 V584 H56 V558 H68 V584 H88 V624 H140 V592 H164 V556 H180 V532 H196 V556 H220 V592 H272 V624 H304 V578 H328 V578 H344 V624 H360 V720 Z" fill="#182040" opacity="0.95"/>
+    <rect x="56" y="604" width="8" height="12" fill="#fbbf24" opacity="0.9"/><rect x="174" y="580" width="12" height="16" fill="#fde047" opacity="0.95"/><rect x="312" y="598" width="8" height="12" fill="#fbbf24" opacity="0.9"/>
+  </svg>
+</div>
+<div id="app" class="relative z-10 w-full max-w-md mx-auto px-3 pt-4 pb-6 flex-1 flex flex-col">
+  <header id="homeHud" class="flex items-center justify-between gap-1.5 mb-2.5">
+    <button type="button" onclick="openGrimoire()" class="hud-pill rounded-xl px-2.5 py-1.5 flex items-center gap-2 text-left">
+      <div class="w-3 h-3 rounded-sm bg-emerald-500 border-2 border-[#161326]"></div>
+      <div><div class="font-pixel text-[9px] text-[#6b647d] leading-none">GRIMOIRE</div><div id="grimoireCount" class="font-pixel text-xs font-bold text-[#161326] leading-tight">0 / 37</div></div>
+    </button>
+    <div class="flex items-center gap-1.5">
+      <div class="hud-pill rounded-xl px-2.5 py-1.5 flex items-center gap-1 font-pixel text-xs font-bold text-[#d97706]" title="Daily Streak">
+        <svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="1" width="2" height="3" fill="#f97316"/><rect x="5" y="4" width="6" height="3" fill="#f97316"/><rect x="4" y="7" width="8" height="5" fill="#ea580c"/><rect x="6" y="8" width="4" height="4" fill="#fde047"/><rect x="5" y="12" width="6" height="2" fill="#ea580c"/></svg>
+        <span id="hudStreak">0</span>
+      </div>
+      <button type="button" id="chestBtn" onclick="claimDailyChest()" class="hud-pill relative rounded-xl p-2 bg-[#ffe89e]" title="Daily Blessing (+5 Max HP)">
+        <svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="2" y="5" width="12" height="9" fill="#d97706" stroke="#161326" stroke-width="1"/><rect x="2" y="7" width="12" height="2" fill="#fef08a"/><rect x="7" y="5" width="2" height="9" fill="#ef4444"/><rect x="5" y="3" width="6" height="2" fill="#ef4444"/></svg>
+        <span id="chestDot" class="notif-dot hidden">!</span>
+      </button>
+      <button type="button" onclick="openTrophies()" class="hud-pill relative rounded-xl p-2 bg-[#fff3c4]" title="Achievements">
+        <svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="4" y="2" width="8" height="6" fill="#eab308"/><rect x="2" y="3" width="2" height="3" fill="#ca8a04"/><rect x="12" y="3" width="2" height="3" fill="#ca8a04"/><rect x="6" y="8" width="4" height="3" fill="#ca8a04"/><rect x="4" y="11" width="8" height="2" fill="#854d0e"/></svg>
+        <span id="trophyDot" class="notif-dot hidden">!</span>
+      </button>
+      <button type="button" id="bgmBtn" onclick="toggleBgm()" class="hud-pill rounded-xl px-2 py-1.5 font-pixel text-[10px] font-bold">BGM</button>
+      <button type="button" id="muteBtn" onclick="toggleMute()" class="hud-pill rounded-xl px-2 py-1.5 font-pixel text-[10px] font-bold">SFX</button>
+    </div>
+  </header>
+
+  <button type="button" id="achToast" onclick="openTrophies()" class="hidden mb-2.5 w-full cream-card rounded-2xl p-2.5 flex items-center gap-3 text-left">
+    <div id="toastPortrait" class="sprite-frame w-11 h-11 rounded-xl flex items-center justify-center shrink-0"></div>
+    <div class="min-w-0 flex-1">
+      <div class="font-pixel text-[9px] text-[#b45309]">ACHIEVEMENT COMPLETE</div>
+      <div id="toastTitle" class="font-pixel text-sm font-bold text-[#161326] truncate">First Steps</div>
+      <div class="text-[11px] font-semibold text-[#6b647d]">Tap here to claim</div>
+    </div>
+  </button>
+
+  <section id="titleScreen" class="flex-1 flex flex-col justify-center gap-3">
+    <div class="text-center">
+      <div class="font-pixel text-[10px] tracking-widest text-[#ffd86b] drop-shadow-[0_2px_0_#161326]">AFTER-HOURS WIZARDING SCHOOL</div>
+      <h1 class="font-pixel text-3xl font-bold text-[#fff9ec] drop-shadow-[0_4px_0_#161326] tracking-tight">AFTER CURFEW</h1>
+      <div class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1a1e38]/90 border-2 border-[#ffd86b]/70 font-pixel text-[8px] text-[#ffd86b] tracking-wider">WANDS • 4 HOUSES • DETENTION WATCH</div>
+    </div>
+    <div id="titleHouseCard" class="cream-card premium-foil rounded-3xl p-4 space-y-3" style="border-top: 8px solid #ef4444;">
+      <div class="bg-[#f2e6cf] border-2 border-[#161326] rounded-2xl p-2 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="openHouses()" class="flex items-center gap-2.5 min-w-0 flex-1 text-left group">
+            <div id="activeHousePortrait" class="sprite-frame w-12 h-12 rounded-xl flex items-center justify-center shrink-0"></div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <div id="activeHouseName" class="font-pixel text-xs font-bold text-[#161326] truncate">Crimson Lion</div>
+                <span class="shrink-0 px-1.5 py-0.5 rounded-md bg-[#161326] text-[#ffd86b] font-pixel text-[8px] leading-none">SWAP</span>
+              </div>
+              <div id="activeHousePerk" class="text-[11px] font-bold text-[#9a3412] truncate">55 HP • +1 Cinder Puff</div>
+            </div>
+          </button>
+          <button type="button" onclick="toggleDifficulty()" id="diffBtn" class="btn-3d btn-gold px-2.5 py-1 rounded-xl font-pixel text-[10px] font-bold shrink-0">Normal</button>
+        </div>
+        <div class="flex items-center gap-1.5 pt-1 border-t border-[#161326]/15">
+          <input id="wizardNameInput" type="text" maxlength="18" placeholder="Name your wizard..." onchange="setCustomWizardName(this.value)" class="flex-1 min-w-0 bg-[#fff9ec] border-2 border-[#161326] rounded-xl px-2.5 py-1 text-xs font-bold text-[#161326] focus:outline-none" />
+          <button type="button" onclick="randomizeWizardName()" class="hud-pill px-2 py-1 rounded-xl font-pixel text-[9px] font-bold shrink-0" title="Random wizard name">🎲</button>
+          <button type="button" onclick="openWardrobe()" class="hud-pill px-2.5 py-1 rounded-xl font-pixel text-[9px] font-bold shrink-0">Look</button>
+        </div>
+      </div>
+      <button type="button" onclick="startRun('daily')" class="btn-3d btn-red w-full py-3.5 px-4 rounded-2xl flex items-center justify-center gap-3">
+        <div id="heroWizardIcon" class="w-9 h-9 flex items-center justify-center shrink-0"></div>
+        <div class="text-left min-w-0">
+          <div class="font-pixel text-sm font-bold leading-tight">Daily Curfew Deck</div>
+          <div id="dailySub" class="text-[11px] font-bold opacity-95 truncate">3-Duel Gauntlet</div>
+        </div>
+      </button>
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between px-0.5">
+          <span class="font-pixel text-[9px] text-[#161326]">TERMS Y1–Y7 (AFTER CURFEW)</span>
+          <span id="yearProgressLabel" class="font-pixel text-[8px] text-[#9a3412]">1/7 UNLOCKED</span>
+        </div>
+        <div id="yearGrid" class="grid grid-cols-7 gap-1"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="endlessBtn" onclick="startRun('endless')" class="btn-3d btn-gold rounded-2xl p-2 flex flex-col items-center justify-center text-center gap-0.5 min-h-[58px]">
+          <span id="endlessBadge" class="bg-black/20 px-1.5 py-0.5 rounded font-pixel text-[8px]">LOCK Y1–Y7</span>
+          <span class="font-pixel text-[9px] font-bold leading-tight">Endless Mode</span>
+        </button>
+        <button type="button" id="yearBannerBtn" onclick="openHelp()" class="hud-pill rounded-2xl p-2 flex flex-col items-center justify-center text-center gap-0.5 min-h-[58px]">
+          <span class="font-pixel text-[8px] text-[#6b647d]">EVOLVING KIT</span>
+          <span id="evoTierLabel" class="font-pixel text-[9px] font-bold leading-tight text-[#161326]">Tier I Spells</span>
+        </button>
+      </div>
+      <div id="bestEndlessBar" class="text-center font-pixel text-[9px] text-[#9a3412] bg-[#fff3c4] border-2 border-[#161326] rounded-xl py-1 px-2">BEST ENDLESS: 0 • DUEL 0</div>
+      <div id="keepsakeBar" class="text-center font-pixel text-[8px] text-[#312b63] bg-[#ede9fe] border-2 border-[#161326] rounded-xl py-1 px-2">DORMITORY KEEPSAKE: NONE • CLEAR TERMS TO BANK</div>
+      <div class="flex items-center justify-between pt-1 text-[11px] font-bold text-[#6b647d]">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="openHelp()" class="underline hover:text-[#161326]">How to Play</button>
+          <button type="button" onclick="openLeaderboard()" class="underline hover:text-[#161326]">Leaderboard</button>
+          <button type="button" onclick="shareGame()" id="titleShareBtn" class="underline hover:text-[#161326]">Share</button>
+        </div>
+        <span id="blessingTag" class="text-[10px] text-emerald-700 font-extrabold"></span>
+      </div>
+    </div>
+    <button type="button" onclick="openChangelog()" class="btn-3d btn-gold mx-auto px-4 py-2 rounded-full flex items-center gap-2 text-xs font-extrabold">
+      <span class="bg-[#d42c37] text-white font-pixel text-[9px] px-1.5 py-0.5 rounded-md">NEW!</span>
+      <span>See what's changed</span>
+    </button>
+  </section>
+
+  <section id="combatScreen" class="hidden flex-1 flex flex-col justify-between gap-2">
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <div class="font-pixel text-sm font-bold text-[#ffd86b] drop-shadow-[0_2px_0_#161326] leading-tight">AFTER CURFEW</div>
+        <div id="subHeader" class="text-[11px] text-[#e2ddf0] font-bold">LVL 1 • Round 1/5</div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="openHelp()" class="hud-pill px-2.5 py-1 rounded-xl font-pixel text-xs font-bold">?</button>
+        <button type="button" onclick="openDeck()" class="hud-pill px-2.5 py-1 rounded-xl font-pixel text-[10px] font-bold">Deck (<span id="deckCount">0</span>)</button>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-1.5">
+      <div id="curioBar" class="flex flex-wrap gap-1 text-[10px] min-w-0"></div>
+      <div id="potionBelt" class="flex items-center gap-1.5 shrink-0"></div>
+    </div>
+    <div class="grid grid-cols-2 gap-2.5 items-stretch relative">
+      <div id="playerBox" class="cream-card rounded-2xl p-2.5 text-center relative flex flex-col justify-between">
+        <div>
+          <div id="playerBadge" class="mb-2 inline-flex items-center justify-center min-h-[22px] max-w-full px-2 py-0.5 rounded-full bg-emerald-100 border-2 border-[#161326] font-pixel text-[9px] font-bold text-emerald-900 truncate">Your Turn</div>
+          <div id="playerAvatar" class="sprite-frame w-16 h-16 mx-auto mb-1.5 flex items-center justify-center rounded-2xl"></div>
+          <div id="playerName" class="font-pixel text-[11px] font-bold text-[#161326] truncate">You</div>
+          <div id="playerSub" class="text-[10px] font-semibold text-[#6b647d] truncate">Wizard</div>
+        </div>
+        <div class="mt-2">
+          <div class="w-full h-3 bg-[#e5dcc5] rounded-full overflow-hidden border-2 border-[#161326]"><div id="playerHpBar" class="h-full bg-emerald-500 transition-all duration-300" style="width:100%"></div></div>
+          <div class="flex justify-center items-center gap-2 mt-1 text-[11px]"><span id="playerHpText" class="font-extrabold text-emerald-800">50/50</span><span id="playerWardText" class="font-extrabold text-sky-700"></span></div>
+          <div id="playerStatus" class="flex flex-wrap justify-center gap-1 mt-1 min-h-[18px]"></div>
+        </div>
+      </div>
+      <div id="enemyBox" class="cream-card rounded-2xl p-2.5 text-center relative flex flex-col justify-between">
+        <div>
+          <div class="flex flex-col items-center gap-1 mb-2">
+            <div id="enemyIntent" class="inline-flex items-center justify-center min-h-[22px] max-w-full px-2 py-0.5 rounded-full bg-amber-100 border-2 border-[#161326] font-pixel text-[9px] font-bold text-amber-950 truncate">Spark 6</div>
+            <button type="button" id="enemyArchetypeBadge" onclick="showArchetypeTip()" class="inline-flex items-center justify-center max-w-full px-1.5 py-0.5 rounded-md bg-slate-900 text-[#ffd86b] border border-[#161326] font-pixel text-[8px] truncate">STANDARD</button>
+          </div>
+          <div id="enemyAvatar" class="sprite-frame w-16 h-16 mx-auto mb-1.5 flex items-center justify-center rounded-2xl"></div>
+          <div id="enemyName" class="font-pixel text-[11px] font-bold text-[#161326] truncate">Rival</div>
+          <div id="enemySub" class="text-[10px] font-semibold text-[#6b647d] truncate">Challenger</div>
+        </div>
+        <div class="mt-2">
+          <div class="w-full h-3 bg-[#e5dcc5] rounded-full overflow-hidden border-2 border-[#161326]"><div id="enemyHpBar" class="h-full bg-rose-500 transition-all duration-300" style="width:100%"></div></div>
+          <div class="flex justify-center items-center gap-2 mt-1 text-[11px]"><span id="enemyHpText" class="font-extrabold text-rose-700">30/30</span><span id="enemyWardText" class="font-extrabold text-sky-700"></span></div>
+          <div id="enemyStatus" class="flex flex-wrap justify-center gap-1 mt-1 min-h-[18px]"></div>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center justify-between gap-2 px-1">
+      <div id="sigilStrip" class="flex flex-wrap gap-1"></div>
+      <div class="dark-card rounded-lg px-2 py-0.5 font-pixel text-[9px] text-[#ffd86b] shrink-0">PTS <span id="scoreVal">0</span> • <span id="multVal">1.0x</span> • <span id="hpPointsVal">0</span> HPTS</div>
+    </div>
+    <div id="combatBanner" class="dark-card rounded-xl px-3 py-2 text-center text-xs font-bold text-[#fff9ec] min-h-[36px] flex items-center justify-center">Your turn — play 3 spells to Overcast!</div>
+    <div class="cream-card rounded-2xl px-3 py-2 flex items-center justify-between gap-2 relative z-20">
+      <div class="flex items-center gap-1.5"><span class="font-pixel text-[9px] text-[#6b647d]">FOCUS</span><div id="focusDots" class="flex gap-1"></div><span id="focusText" class="font-pixel text-xs font-bold text-[#b45309] ml-0.5">3/3</span></div>
+      <div class="flex items-center gap-2 text-[10px] text-[#6b647d] font-bold">
+        <button type="button" onclick="showKeywordTip('chain')" class="px-1.5 py-0.5 rounded bg-amber-100 border border-[#161326] font-pixel text-[9px] text-amber-900" id="chainBadge">Chain 0/3</button>
+        <span>D:<strong id="drawCount" class="text-[#161326]">0</strong> • X:<strong id="discardCount" class="text-[#161326]">0</strong></span>
+      </div>
+      <button type="button" id="endTurnBtn" onclick="endPlayerTurn()" class="btn-3d btn-gold px-3 py-1.5 rounded-xl font-pixel text-[10px] font-bold shrink-0">END TURN</button>
+    </div>
+    <div id="handArea" class="grid grid-cols-2 sm:grid-cols-3 gap-2 items-stretch"></div>
+  </section>
+</div>
+
+<div id="houseModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('houseModal')"><div class="cream-card rounded-3xl p-4 w-full max-w-md max-h-[88vh] overflow-y-auto"><div class="flex items-center justify-between mb-3"><h2 class="font-pixel text-base font-bold text-[#161326]">Choose Wizard</h2><button type="button" onclick="closeModal('houseModal')" class="hud-pill px-2.5 py-1 rounded-lg font-pixel text-[10px] font-bold">Done</button></div><div id="houseGrid" class="space-y-2"></div></div></div>
+<div id="grimoireModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('grimoireModal')"><div class="cream-card rounded-3xl p-4 w-full max-w-md max-h-[88vh] overflow-y-auto"><div class="flex items-center justify-between mb-3"><h2 class="font-pixel text-base font-bold text-[#161326]">Grimoire</h2><button type="button" onclick="closeModal('grimoireModal')" class="hud-pill px-2.5 py-1 rounded-lg font-pixel text-[10px] font-bold">Close</button></div><div id="grimoireGrid" class="space-y-1.5 text-xs"></div><div class="mt-4 pt-3 border-t-2 border-[#161326]/20 flex items-center justify-between"><span class="text-[10px] font-bold text-[#6b647d]">Saved on this device only (incl. Endless)</span><button type="button" id="resetSaveBtn" onclick="resetSaveData()" class="hud-pill px-2.5 py-1 rounded-lg font-pixel text-[9px] font-bold text-rose-700">Reset Save</button></div></div></div>
+<div id="trophyModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('trophyModal')"><div class="cream-card rounded-3xl p-4 w-full max-w-md max-h-[88vh] overflow-y-auto"><div class="flex items-center justify-between mb-3"><h2 class="font-pixel text-base font-bold text-[#161326]">Achievements</h2><button type="button" onclick="closeModal('trophyModal')" class="hud-pill px-2.5 py-1 rounded-lg font-pixel text-[10px] font-bold">Close</button></div><div id="trophyList" class="space-y-2"></div></div></div>
+<div id="changelogModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('changelogModal')"><div class="cream-card rounded-3xl p-4 w-full max-w-md max-h-[88vh] overflow-y-auto text-xs space-y-2.5"><div class="flex items-center justify-between"><h2 class="font-pixel text-base font-bold text-[#161326]">What's New v4.0</h2><button type="button" onclick="closeModal('changelogModal')" class="hud-pill px-2.5 py-1 rounded-lg font-pixel text-[10px] font-bold">Close</button></div><div class="bg-[#f2e6cf] border-2 border-[#161326] rounded-xl p-2.5 space-y-1"><strong>True Deckbuilder Overhaul:</strong> 4-duel School Years (Y1–Y7), between-duel <b>Spellbook Forge</b> (Upgrade +, Clone ×2, Burn -1), and 4 combo/banish spells (<i>Starfall Surge, Aegis Counter, Hex Detonate, Siphon Spark</i>).</div><div class="bg-[#f2e6cf] border-2 border-[#161326] rounded-xl p-2.5 space-y-1"><strong>Overcast Recipes &amp; Curfew Gamble:</strong> Chain 3 spell types for <b>Tri-School Overcast (+1 Focus &amp; +5 Spark)</b>, 3 Attacks for <b>Barrage</b>, or 2+ Wards for <b>Bastion</b>. Before Bosses, take a <b>Midnight Dare</b> for +0.8x Mult &amp; +150 Score.</div><div class="bg-[#f2e6cf] border-2 border-[#161326] rounded-xl p-2.5 space-y-1"><strong>Leaderboard, Wardrobe &amp; Fixes:</strong> Clear Y1–Y7 to unlock Endless Mode, trade <code>AC1|...</code> run codes on the House Leaderboard, customize your wizard, plus fixed Y1–Y7 end-screen labels &amp; boss-phase flashes.</div></div></div>
+<div id="helpModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('helpModal')"><div class="cream-card rounded-3xl p-4 w-full max-w-md max-h-[88vh] overflow-y-auto text-xs space-y-2.5"><div class="flex items-center justify-between"><h2 class="font-pixel text-base font-bold text-[#161326]">How to Play</h2><button type="button" onclick="closeModal('helpModal')" class="hud-pill px-2.5 py-1 rounded-lg font-pixel text-[10px] font-bold">Close</button></div>
+  <div class="grid grid-cols-2 gap-2">
+    <div class="bg-[#f2e6cf] border-2 border-[#161326] rounded-xl p-2.5"><div class="font-pixel text-[10px] text-[#b45309] mb-1">FOCUS &amp; CHAIN</div>Spend Focus to cast multiple spells. Every 3rd spell triggers <strong>Overcast (+3 Spark)</strong>.</div>
+    <div class="bg-[#f2e6cf] border-2 border-[#161326] rounded-xl p-2.5"><div class="font-pixel text-[10px] text-sky-800 mb-1">WARD &amp; POTIONS</div>Ward blocks damage before HP. Tap potions above the arena anytime for bursts.</div>
+  </div>
+  <div class="bg-[#f2e6cf] border-2 border-[#161326] rounded-xl p-2.5 space-y-1.5">
+    <div class="font-pixel text-[10px] text-[#161326]">STATUS GLOSSARY (TAP IN FIGHT)</div>
+    <div class="flex flex-wrap gap-1.5">
+      <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-900 border border-[#161326] font-extrabold text-[10px]">Weak -25% Atk</span>
+      <span class="px-2 py-0.5 rounded bg-orange-100 text-orange-900 border border-[#161326] font-extrabold text-[10px]">Vuln +50% Dmg</span>
+      <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-[#161326] font-extrabold text-[10px]">Thorns Reflects</span>
+      <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-900 border border-[#161326] font-extrabold text-[10px]">Enraged +3 @50%</span>
+    </div>
+  </div>
+  <div class="bg-[#fff3c4] border-2 border-[#161326] rounded-xl p-2.5"><strong>Pro Tip:</strong> Between duels you get +8 HP. If your deck already combos cleanly, tap <strong>Skip &amp; Rest (+15 HP)</strong> instead of bloating your draw pile.</div>
+  <div class="bg-[#f2e6cf] border-2 border-[#161326] rounded-xl p-2.5"><strong>Curfew Notice:</strong> Clear each term (Y1–Y7) in order to unlock the next syllabus and evolve your House's wandwork.</div>
+</div></div>
+<div id="rewardModal" class="modal-backdrop hidden"><div class="cream-card rounded-3xl p-4 w-full max-w-md max-h-[90vh] overflow-y-auto"><div class="text-center mb-3"><div id="rewardTermTag" class="font-pixel text-[10px] text-emerald-700">CLASS PASSED • DUEL WON!</div><h2 class="font-pixel text-lg font-bold text-[#161326]">Pick a Spell</h2><div class="mt-1 inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 border-2 border-[#161326] text-emerald-900">+4 HP &amp; Anti-Dupe Refill • HP: <span id="rewardHpText">50/50</span></div></div><div id="rewardCards" class="grid grid-cols-1 gap-2 mb-3"></div><button type="button" onclick="skipRewardHeal()" class="btn-3d btn-green w-full py-2.5 rounded-xl font-pixel text-xs font-bold">Skip &amp; Rest (+15 HP)</button></div></div>
+<div id="curioModal" class="modal-backdrop hidden"><div class="cream-card rounded-3xl p-4 w-full max-w-md max-h-[90vh] overflow-y-auto"><div class="text-center mb-3"><div class="font-pixel text-[10px] text-[#b45309]">SECRET ALCOVE</div><h2 class="font-pixel text-lg font-bold text-[#161326]">Claim a Curio</h2><p class="text-xs font-semibold text-[#6b647d]">Stays active for the rest of this run.</p></div><div id="curioChoices" class="space-y-2"></div></div></div>
+<div id="sigilModal" class="modal-backdrop hidden"><div class="cream-card rounded-3xl p-4 w-full max-w-md max-h-[90vh] overflow-y-auto"><div class="text-center mb-3"><div class="font-pixel text-[10px] text-purple-700">JOKER DRAFT</div><h2 class="font-pixel text-lg font-bold text-[#161326]">Pick a Sigil</h2><p class="text-xs font-semibold text-[#6b647d]">Stacks with your current run modifiers.</p></div><div id="sigilChoices" class="space-y-2"></div></div></div>
+<div id="trimModal" class="modal-backdrop hidden"><div class="cream-card rounded-3xl p-4 w-full max-w-md max-h-[90vh] overflow-y-auto"><div class="text-center mb-3"><div class="font-pixel text-[10px] text-rose-700">SPELLBOOK PRUNE</div><h2 class="font-pixel text-lg font-bold text-[#161326]">Trim 1 Spell (Optional)</h2><p class="text-xs font-semibold text-[#6b647d]">Cut dead weight to draw your best combos faster.</p></div><div id="trimGrid" class="grid grid-cols-2 gap-2 mb-3"></div><button type="button" onclick="skipTrim()" class="btn-3d btn-gold w-full py-2 rounded-xl font-pixel text-xs font-bold">Keep Deck</button></div></div>
+<div id="deckModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('deckModal')"><div class="cream-card rounded-3xl p-4 w-full max-w-md max-h-[85vh] overflow-y-auto" style="background:#f9eed2;"><div class="flex items-center justify-between mb-3"><h2 class="font-pixel text-base font-bold text-[#161326]">Spellbook</h2><button type="button" onclick="closeModal('deckModal')" class="hud-pill px-2.5 py-1 rounded-lg font-pixel text-[10px] font-bold">Close</button></div><div id="deckGrid" class="grid grid-cols-2 gap-2"></div></div></div>
+<div id="endModal" class="modal-backdrop hidden"><div class="cream-card rounded-3xl p-5 w-full max-w-sm text-center space-y-3"><div id="endPortrait" class="sprite-frame w-16 h-16 mx-auto flex items-center justify-center rounded-2xl"></div><h2 id="endTitle" class="font-pixel text-xl font-bold text-[#161326]">Victory!</h2><div id="dailyTrail" class="hidden font-pixel text-base tracking-widest bg-[#f2e6cf] border-2 border-[#161326] rounded-xl py-1.5"></div><p id="endDesc" class="text-xs font-semibold text-[#6b647d]"></p><div id="shareWrap" class="hidden"><button type="button" onclick="shareResult()" id="shareBtn" class="btn-3d btn-purple w-full py-2.5 rounded-xl font-pixel text-[11px] font-bold">Share Result</button></div><div class="grid grid-cols-2 gap-2"><button type="button" onclick="quickRematch()" class="btn-3d btn-blue py-2.5 rounded-xl font-pixel text-[11px] font-bold">Rematch</button><button type="button" onclick="backToTitle()" class="btn-3d btn-gold py-2.5 rounded-xl font-pixel text-[11px] font-bold">Home</button></div></div></div>
+
+<script>
+function pixelWizard(scarf='#ef4444', trim='#fde047', size=54, bob=true) {
+  return `<svg class="${bob ? 'sprite-bob' : ''}" width="${size}" height="${size}" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
+    <rect x="11" y="0" width="5" height="3" fill="#0b0d1a"/><rect x="9" y="2" width="7" height="3" fill="#0b0d1a"/>
+    <rect x="7" y="4" width="10" height="4" fill="#0b0d1a"/><rect x="3" y="7" width="18" height="4" fill="#0b0d1a"/>
+    <rect x="12" y="1" width="3" height="2" fill="#4f469c"/><rect x="10" y="3" width="5" height="2" fill="#5e54b5"/>
+    <rect x="8" y="5" width="8" height="2" fill="#6d63c9"/><rect x="7" y="7" width="10" height="1" fill="${scarf}"/>
+    <rect x="4" y="8" width="16" height="2" fill="#312b63"/><rect x="6" y="8" width="12" height="1" fill="${trim}" opacity="0.9"/>
+    <rect x="7" y="10" width="10" height="5" fill="#ffdcc0"/>
+    <rect x="9" y="11" width="2" height="3" fill="#161326"/><rect x="14" y="11" width="2" height="3" fill="#161326"/>
+    <rect x="9" y="11" width="1" height="1" fill="#ffffff"/><rect x="14" y="11" width="1" height="1" fill="#ffffff"/>
+    <rect x="7" y="13" width="2" height="1" fill="#fb7185" opacity="0.65"/><rect x="16" y="13" width="2" height="1" fill="#fb7185" opacity="0.65"/>
+    <rect x="4" y="15" width="16" height="7" fill="#0b0d1a"/>
+    <rect x="5" y="15" width="14" height="2" fill="${scarf}"/><rect x="10" y="17" width="4" height="5" fill="${scarf}"/>
+    <rect x="10" y="18" width="4" height="1" fill="${trim}"/>
+    <rect x="5" y="17" width="5" height="5" fill="#4c4694"/><rect x="14" y="17" width="5" height="5" fill="#4c4694"/>
+    <rect x="5" y="17" width="1" height="5" fill="#8b84d9" opacity="0.75"/>
+    <rect x="19" y="11" width="2" height="9" fill="#d97706"/><rect x="19" y="8" width="3" height="4" fill="#fde047"/><rect x="20" y="7" width="1" height="1" fill="#ffffff"/>
+  </svg>`;
+}
+function pixelRival(kind, color='#f59e0b', size=54, enemyId='') {
+  if (kind === 'student' || kind === 'duelist') return pixelWizard(color, '#fef08a', size, true);
+  if (kind === 'prefect') return pixelWizard(color, '#e2e8f0', size, true);
+
+  // Bespoke high-detail 24x24 bosses matching the layered shading of pixelWizard
+  if (enemyId === 'yb1') {
+    // Lavatory Brute: hulking olive-moss troll, flat brow, tusks, club, tattered loincloth
+    return `<svg class="sprite-bob" width="${size}" height="${size}" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
+      <rect x="6" y="2" width="10" height="3" fill="#1a2e05"/>
+      <rect x="7" y="3" width="8" height="2" fill="#4d7c0f"/>
+      <rect x="4" y="5" width="15" height="3" fill="#1a2e05"/>
+      <rect x="5" y="5" width="13" height="2" fill="#84cc16"/>
+      <rect x="5" y="7" width="13" height="6" fill="#65a30d"/>
+      <rect x="5" y="7" width="13" height="2" fill="#a3e635" opacity="0.65"/>
+      <rect x="7" y="9" width="2" height="2" fill="#161326"/><rect x="14" y="9" width="2" height="2" fill="#161326"/>
+      <rect x="7" y="9" width="1" height="1" fill="#fef08a"/><rect x="14" y="9" width="1" height="1" fill="#fef08a"/>
+      <rect x="10" y="10" width="3" height="2" fill="#4d7c0f"/>
+      <rect x="8" y="12" width="7" height="2" fill="#161326"/>
+      <rect x="9" y="11" width="1" height="2" fill="#fff9ec"/><rect x="13" y="11" width="1" height="2" fill="#fff9ec"/>
+      <rect x="3" y="14" width="17" height="8" fill="#1a2e05"/>
+      <rect x="4" y="14" width="15" height="5" fill="#65a30d"/>
+      <rect x="4" y="14" width="4" height="5" fill="#84cc16"/>
+      <rect x="7" y="18" width="9" height="4" fill="#5c4033"/>
+      <rect x="8" y="19" width="7" height="3" fill="#78350f"/>
+      <rect x="19" y="7" width="3" height="4" fill="#92400e"/><rect x="20" y="11" width="2" height="9" fill="#78350f"/><rect x="19" y="19" width="3" height="3" fill="#451a03"/>
+    </svg>`;
+  }
+
+  if (enemyId === 'yb2') {
+    // Basilisk Echo: emerald-jade basilisk/serpent spirit with hood, golden eyes, forked tongue
+    return `<svg class="sprite-bob" width="${size}" height="${size}" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
+      <rect x="7" y="1" width="10" height="3" fill="#052e16"/>
+      <rect x="5" y="3" width="14" height="4" fill="#14532d"/>
+      <rect x="4" y="7" width="16" height="9" fill="#15803d"/>
+      <rect x="6" y="4" width="12" height="11" fill="#22c55e"/>
+      <rect x="8" y="3" width="8" height="3" fill="#4ade80"/>
+      <rect x="7" y="8" width="3" height="2" fill="#161326"/><rect x="14" y="8" width="3" height="2" fill="#161326"/>
+      <rect x="8" y="8" width="1" height="2" fill="#fde047"/><rect x="15" y="8" width="1" height="2" fill="#fde047"/>
+      <rect x="11" y="10" width="2" height="2" fill="#14532d"/>
+      <rect x="9" y="12" width="1" height="2" fill="#fff9ec"/><rect x="14" y="12" width="1" height="2" fill="#fff9ec"/>
+      <rect x="11" y="13" width="2" height="3" fill="#ef4444"/><rect x="10" y="16" width="1" height="2" fill="#ef4444"/><rect x="13" y="16" width="1" height="2" fill="#ef4444"/>
+      <rect x="6" y="16" width="12" height="4" fill="#166534"/><rect x="8" y="20" width="8" height="3" fill="#22c55e"/>
+      <rect x="10" y="17" width="4" height="4" fill="#86efac" opacity="0.55"/>
+    </svg>`;
+  }
+
+  if (enemyId === 'yb3') {
+    // Hollow Choir: hooded wraith with tattered cloak, hollow glowing eyes, spectral mist
+    return `<svg class="sprite-bob" width="${size}" height="${size}" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
+      <rect x="8" y="1" width="8" height="2" fill="#0f172a"/><rect x="6" y="3" width="12" height="3" fill="#1e293b"/>
+      <rect x="5" y="6" width="14" height="8" fill="#334155"/><rect x="7" y="5" width="10" height="7" fill="#0f172a"/>
+      <rect x="8" y="8" width="2" height="2" fill="#bae6fd"/><rect x="14" y="8" width="2" height="2" fill="#bae6fd"/>
+      <rect x="9" y="11" width="6" height="3" fill="#020617"/>
+      <rect x="4" y="14" width="16" height="6" fill="#1e293b"/><rect x="6" y="15" width="12" height="5" fill="#475569"/>
+      <rect x="5" y="20" width="3" height="3" fill="#64748b"/><rect x="10" y="19" width="4" height="4" fill="#94a3b8"/><rect x="16" y="20" width="3" height="3" fill="#64748b"/>
+      <rect x="2" y="11" width="2" height="5" fill="#cbd5e1" opacity="0.7"/><rect x="20" y="11" width="2" height="5" fill="#cbd5e1" opacity="0.7"/>
+    </svg>`;
+  }
+
+  if (enemyId === 'yb4') {
+    // Chalice Champion: armored duelist with blazing crest & golden shoulder plates
+    return `<svg class="sprite-bob" width="${size}" height="${size}" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
+      <rect x="10" y="0" width="4" height="3" fill="#fef08a"/><rect x="9" y="2" width="6" height="2" fill="#f97316"/>
+      <rect x="7" y="4" width="10" height="4" fill="#78350f"/><rect x="8" y="5" width="8" height="3" fill="#f59e0b"/>
+      <rect x="7" y="8" width="10" height="6" fill="#fde68a"/><rect x="9" y="10" width="2" height="2" fill="#161326"/><rect x="14" y="10" width="2" height="2" fill="#161326"/>
+      <rect x="4" y="14" width="16" height="8" fill="#92400e"/><rect x="5" y="15" width="4" height="6" fill="#fbbf24"/><rect x="15" y="15" width="4" height="6" fill="#fbbf24"/>
+      <rect x="9" y="15" width="6" height="7" fill="#dc2626"/><rect x="11" y="16" width="2" height="5" fill="#fde047"/>
+    </svg>`;
+  }
+
+  if (enemyId === 'yb5') {
+    // High Inspector: velvet-rose hat, spectacles, stern grin, ribboned decree badge
+    return `<svg class="sprite-bob" width="${size}" height="${size}" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
+      <rect x="8" y="2" width="8" height="3" fill="#831843"/><rect x="5" y="5" width="14" height="2" fill="#f472b6"/>
+      <rect x="7" y="7" width="10" height="6" fill="#ffdcc0"/>
+      <rect x="8" y="8" width="3" height="3" fill="none" stroke="#161326" stroke-width="1"/><rect x="13" y="8" width="3" height="3" fill="none" stroke="#161326" stroke-width="1"/>
+      <rect x="9" y="9" width="1" height="1" fill="#161326"/><rect x="14" y="9" width="1" height="1" fill="#161326"/>
+      <rect x="9" y="11" width="6" height="1" fill="#9d174d"/>
+      <rect x="4" y="13" width="16" height="9" fill="#831843"/><rect x="6" y="14" width="12" height="7" fill="#db2777"/>
+      <rect x="11" y="15" width="2" height="4" fill="#fde047"/><rect x="10" y="19" width="4" height="2" fill="#f9a8d4"/>
+    </svg>`;
+  }
+
+  if (enemyId === 'yb6') {
+    // Prince Echo: obsidian hood, violet aura, glowing cauldron orb
+    return `<svg class="sprite-bob" width="${size}" height="${size}" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
+      <rect x="9" y="1" width="6" height="2" fill="#4c1d95"/><rect x="6" y="3" width="12" height="4" fill="#2e1065"/>
+      <rect x="4" y="7" width="16" height="2" fill="#7c3aed"/><rect x="7" y="9" width="10" height="5" fill="#e2e8f0"/>
+      <rect x="9" y="10" width="2" height="2" fill="#161326"/><rect x="14" y="10" width="2" height="2" fill="#161326"/>
+      <rect x="9" y="10" width="1" height="1" fill="#c084fc"/><rect x="14" y="10" width="1" height="1" fill="#c084fc"/>
+      <rect x="4" y="14" width="16" height="8" fill="#1e1b4b"/><rect x="9" y="15" width="6" height="7" fill="#5b21b6"/>
+      <rect x="18" y="12" width="4" height="4" fill="#a855f7"/><rect x="19" y="13" width="2" height="2" fill="#fef08a"/>
+    </svg>`;
+  }
+
+  if (enemyId === 'yb7') {
+    // Eclipse Sovereign: horned crimson-obsidian sovereign with twin-fang glow
+    return `<svg class="sprite-bob" width="${size}" height="${size}" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
+      <rect x="5" y="0" width="2" height="4" fill="#fca5a5"/><rect x="17" y="0" width="2" height="4" fill="#fca5a5"/>
+      <rect x="7" y="3" width="10" height="4" fill="#450a0a"/><rect x="4" y="7" width="16" height="2" fill="#991b1b"/>
+      <rect x="7" y="9" width="10" height="6" fill="#1c1917"/>
+      <rect x="9" y="10" width="2" height="2" fill="#ef4444"/><rect x="14" y="10" width="2" height="2" fill="#ef4444"/>
+      <rect x="9" y="13" width="1" height="2" fill="#ffffff"/><rect x="14" y="13" width="1" height="2" fill="#ffffff"/>
+      <rect x="4" y="15" width="16" height="7" fill="#09090b"/><rect x="7" y="15" width="10" height="7" fill="#7f1d1d"/>
+      <rect x="11" y="16" width="2" height="5" fill="#22c55e"/>
+    </svg>`;
+  }
+
+  if (enemyId === 'yb8') {
+    // Midnight Dean: golden crown, moon-silver beard, celestial robes, star staff
+    return `<svg class="sprite-bob" width="${size}" height="${size}" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
+      <rect x="6" y="1" width="2" height="3" fill="#fde047"/><rect x="11" y="0" width="2" height="4" fill="#ffffff"/><rect x="16" y="1" width="2" height="3" fill="#fde047"/>
+      <rect x="6" y="4" width="12" height="3" fill="#d97706"/><rect x="4" y="7" width="16" height="2" fill="#fbbf24"/>
+      <rect x="7" y="9" width="10" height="5" fill="#ffdcc0"/>
+      <rect x="8" y="10" width="3" height="2" fill="none" stroke="#fef08a" stroke-width="1"/><rect x="13" y="10" width="3" height="2" fill="none" stroke="#fef08a" stroke-width="1"/>
+      <rect x="9" y="10" width="1" height="1" fill="#161326"/><rect x="14" y="10" width="1" height="1" fill="#161326"/>
+      <rect x="8" y="14" width="8" height="5" fill="#f8fafc"/><rect x="10" y="19" width="4" height="3" fill="#e2e8f0"/>
+      <rect x="4" y="15" width="16" height="7" fill="#1e1b4b"/><rect x="9" y="15" width="6" height="7" fill="#f59e0b" opacity="0.35"/>
+      <rect x="19" y="7" width="2" height="14" fill="#fde047"/><rect x="18" y="5" width="4" height="3" fill="#38bdf8"/>
+    </svg>`;
+  }
+
+  const sprites = {
+    ghost: `<svg class="sprite-bob" width="${size}" height="${size}" viewBox="0 0 24 24" shape-rendering="crispEdges"><rect x="8" y="3" width="8" height="2" fill="#e2e8f0"/><rect x="6" y="5" width="12" height="12" fill="#f1f5f9"/><rect x="6" y="17" width="3" height="3" fill="#cbd5e1"/><rect x="10" y="17" width="4" height="3" fill="#cbd5e1"/><rect x="15" y="17" width="3" height="3" fill="#cbd5e1"/><rect x="8" y="9" width="2" height="3" fill="#161326"/><rect x="14" y="9" width="2" height="3" fill="#161326"/><rect x="7" y="12" width="2" height="1" fill="#fda4af" opacity="0.7"/><rect x="15" y="12" width="2" height="1" fill="#fda4af" opacity="0.7"/></svg>`,
+    gargoyle: `<svg class="sprite-bob" width="${size}" height="${size}" viewBox="0 0 24 24" shape-rendering="crispEdges"><rect x="2" y="6" width="5" height="8" fill="#475569"/><rect x="17" y="6" width="5" height="8" fill="#475569"/><rect x="7" y="5" width="10" height="13" fill="#64748b"/><rect x="7" y="2" width="2" height="3" fill="#94a3b8"/><rect x="15" y="2" width="2" height="3" fill="#94a3b8"/><rect x="9" y="9" width="2" height="2" fill="#fde047"/><rect x="13" y="9" width="2" height="2" fill="#fde047"/><rect x="9" y="13" width="6" height="2" fill="#1e293b"/><rect x="7" y="18" width="3" height="4" fill="#475569"/><rect x="14" y="18" width="3" height="4" fill="#475569"/></svg>`,
+    archmage: `<svg class="sprite-bob" width="${size}" height="${size}" viewBox="0 0 24 24" shape-rendering="crispEdges"><rect x="10" y="1" width="4" height="2" fill="#fde047"/><rect x="7" y="3" width="10" height="3" fill="#312e81"/><rect x="4" y="6" width="16" height="2" fill="#4338ca"/><rect x="7" y="8" width="10" height="5" fill="#ffdcc0"/><rect x="9" y="9" width="2" height="2" fill="#161326"/><rect x="14" y="9" width="2" height="2" fill="#161326"/><rect x="8" y="13" width="8" height="4" fill="#e2e8f0"/><rect x="5" y="15" width="14" height="7" fill="${color}"/><rect x="19" y="9" width="2" height="12" fill="#fbbf24"/><rect x="18" y="6" width="4" height="4" fill="#c084fc"/></svg>`,
+    banshee: `<svg class="sprite-bob" width="${size}" height="${size}" viewBox="0 0 24 24" shape-rendering="crispEdges"><rect x="7" y="2" width="10" height="4" fill="#6366f1"/><rect x="5" y="6" width="14" height="10" fill="#c7d2fe"/><rect x="8" y="9" width="2" height="2" fill="#1e1b4b"/><rect x="14" y="9" width="2" height="2" fill="#1e1b4b"/><rect x="6" y="16" width="12" height="5" fill="#818cf8" opacity="0.85"/><rect x="2" y="10" width="3" height="6" fill="#a5b4fc"/><rect x="19" y="10" width="3" height="6" fill="#a5b4fc"/></svg>`,
+    golem: `<svg class="sprite-bob" width="${size}" height="${size}" viewBox="0 0 24 24" shape-rendering="crispEdges"><rect x="5" y="3" width="14" height="5" fill="#57534e"/><rect x="3" y="8" width="18" height="9" fill="#78716c"/><rect x="8" y="10" width="3" height="2" fill="#38bdf8"/><rect x="13" y="10" width="3" height="2" fill="#38bdf8"/><rect x="9" y="14" width="6" height="2" fill="#292524"/><rect x="6" y="17" width="4" height="5" fill="#57534e"/><rect x="14" y="17" width="4" height="5" fill="#57534e"/></svg>`,
+    shade: `<svg class="sprite-bob" width="${size}" height="${size}" viewBox="0 0 24 24" shape-rendering="crispEdges"><rect x="7" y="2" width="10" height="4" fill="#311042"/><rect x="5" y="6" width="14" height="14" fill="#1e1035"/><rect x="8" y="10" width="2" height="2" fill="#f43f5e"/><rect x="14" y="10" width="2" height="2" fill="#f43f5e"/><rect x="9" y="15" width="6" height="2" fill="#c084fc"/></svg>`
+  };
+  return sprites[kind] || pixelWizard(color, '#fde047', size, true);
+}
+
+let audioCtx = null, muted = false, bgmEnabled = true, bgmTimer = null, bgmStep = 0;
+const BGM_NOTES = [220, 261.63, 329.63, 392.0, 329.63, 293.66, 246.94, 293.66];
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+function sfx(freq, dur=0.09, type='triangle', vol=0.05, slideTo=0) {
+  if (muted) return;
+  try {
+    const ctx = ensureAudio();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, ctx.currentTime);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + dur);
+    g.gain.setValueAtTime(vol, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + dur);
+  } catch {}
+}
+function playMagicChime(notes=[523.25, 659.25, 783.99, 1046.5]) {
+  if (muted) return;
+  notes.forEach((n, i) => setTimeout(() => sfx(n, 0.16, 'sine', 0.035), i * 55));
+}
+function startBgmLoop() {
+  if (bgmTimer || muted || !bgmEnabled) return;
+  bgmTimer = setInterval(() => {
+    if (muted || !bgmEnabled) return;
+    const note = BGM_NOTES[bgmStep % BGM_NOTES.length];
+    sfx(note, 0.34, 'sine', 0.016);
+    if (bgmStep % 4 === 0) sfx(note * 0.5, 0.55, 'triangle', 0.012);
+    bgmStep++;
+  }, 460);
+}
+function stopBgmLoop() { if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; } }
+function toggleBgm() {
+  bgmEnabled = !bgmEnabled;
+  document.getElementById('bgmBtn').textContent = bgmEnabled ? 'BGM' : 'MUTE';
+  if (bgmEnabled && !muted) startBgmLoop();
+  else stopBgmLoop();
+}
+function toggleMute() {
+  muted = !muted;
+  document.getElementById('muteBtn').textContent = muted ? 'OFF' : 'SFX';
+  if (muted) stopBgmLoop();
+  else if (bgmEnabled) startBgmLoop();
+}
+function spawnSparkles(xRatio=0.5, yRatio=0.45, count=6) {
+  const colors = ['#fde047', '#c084fc', '#38bdf8', '#fff9ec'];
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.className = 'sparkle';
+    const ox = (Math.random() - 0.5) * 90;
+    const oy = (Math.random() - 0.5) * 70;
+    el.style.left = `calc(${Math.round(xRatio * 100)}% + ${ox}px)`;
+    el.style.top = `calc(${Math.round(yRatio * 100)}% + ${oy}px)`;
+    el.innerHTML = `<svg width="12" height="12" viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="3" y="0" width="2" height="8" fill="${colors[i % colors.length]}"/><rect x="0" y="3" width="8" height="2" fill="#ffffff"/></svg>`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 620);
+  }
+}
+function makeRng(seed) { let a = seed >>> 0; return function() { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function todayKey() { const d = new Date(); return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate(); }
+function loadMeta() {
+  try {
+    const m = JSON.parse(localStorage.getItem('ac_meta_v6') || '{}');
+    m.discovered = m.discovered || {}; m.achDone = m.achDone || {}; m.achClaimed = m.achClaimed || {}; m.clears = m.clears || {};
+    m.bestEndlessScore = m.bestEndlessScore || 0; m.bestEndlessDuel = m.bestEndlessDuel || 0; m.peakMult = m.peakMult || 1.0;
+    return m;
+  } catch { return { discovered:{}, achDone:{}, achClaimed:{}, clears:{}, bestEndlessScore:0, bestEndlessDuel:0, peakMult:1.0 }; }
+}
+function saveMeta(m) { try { localStorage.setItem('ac_meta_v6', JSON.stringify(m)); } catch {} }
+function discover(k) { const m = loadMeta(); if (!m.discovered[k]) { m.discovered[k] = true; saveMeta(m); } }
+function unlockAch(id) { const m = loadMeta(); if (!m.achDone[id]) { m.achDone[id] = true; saveMeta(m); } }
+
+const ACHIEVEMENTS = [
+  { id:'first_win', name:'First Steps', desc:'Win your first duel after curfew.' },
+  { id:'clear_d1',  name:'Club Champion', desc:'Clear LVL 1: Dueling Club.' },
+  { id:'clear_d2',  name:'Greenhouse Hero', desc:'Clear LVL 2: Greenhouse.' },
+  { id:'clear_d3',  name:'Vault Conqueror', desc:'Clear LVL 3: Forbidden Vault.' },
+  { id:'daily_win', name:'Cursed Master', desc:'Beat a Daily Curfew Deck Gauntlet.' },
+  { id:'hard_win',  name:'Blindfolded', desc:'Win a run on Hard mode.' }
+];
+const DAILY_DECKS = [
+  { id:'fortress', name:'Fortress of Wards', hp:52, cards:['aegis_bubble','aegis_bubble','aegis_bubble','iron_skin','iron_skin','ward_slam','ward_slam','ward_slam','patron_light','focus_sip'] },
+  { id:'storm',    name:'Focus Storm',       hp:46, cards:['focus_sip','focus_sip','focus_sip','goblet_gambit','goblet_gambit','stags_charge','stags_charge','cinder_puff','flick_strike','aegis_bubble'] },
+  { id:'hexes',    name:'Cursed Hexes',      hp:50, cards:['disarm_snap','disarm_snap','petrify_gaze','petrify_gaze','serpent_coil','serpent_coil','shatter_ward','shatter_ward','aegis_bubble','focus_sip'] },
+  { id:'fury',     name:'Twin-Strike Fury',  hp:48, cards:['stags_charge','stags_charge','stags_charge','cinder_puff','cinder_puff','shatter_ward','patron_light','aegis_bubble','focus_sip','disarm_snap'] },
+  { id:'briars',   name:'Thorn Briars',      hp:54, cards:['iron_skin','iron_skin','iron_skin','ward_slam','ward_slam','cinder_puff','cinder_puff','patron_light','focus_sip','disarm_snap'] },
+  { id:'gambit',   name:'Blood Gambit',      hp:44, cards:['goblet_gambit','goblet_gambit','goblet_gambit','shatter_ward','shatter_ward','stags_charge','stags_charge','patron_light','patron_light','focus_sip'] },
+  { id:'glass',    name:'Glass Cannon',      hp:40, cards:['shatter_ward','shatter_ward','stags_charge','stags_charge','flick_strike','flick_strike','petrify_gaze','focus_sip','focus_sip','cinder_puff'] },
+  { id:'vamp',     name:'Vampire Ward',      hp:50, cards:['patron_light','patron_light','patron_light','ward_slam','ward_slam','aegis_bubble','aegis_bubble','serpent_coil','focus_sip','cinder_puff'] },
+  { id:'overcast', name:'Overcast Rush',     hp:46, cards:['focus_sip','focus_sip','flick_strike','flick_strike','aegis_bubble','aegis_bubble','cinder_puff','cinder_puff','disarm_snap','serpent_coil'] },
+  { id:'hexblade', name:'Hexblade',          hp:50, cards:['serpent_coil','serpent_coil','serpent_coil','disarm_snap','disarm_snap','petrify_gaze','shatter_ward','ward_slam','focus_sip','aegis_bubble'] }
+];
+const POTIONS = [
+  { id:'pep',   name:'Spark Tonic',  short:'+2 Foc', color:'#f59e0b', focus:2 },
+  { id:'heal',  name:'Restorative Draught', short:'+12 HP', color:'#22c55e', heal:12 },
+  { id:'smoke', name:'Smoke Vial', short:'+8 Wrd/Strip',color:'#38bdf8', ward:8, stripThorns:true }
+];
+const SIGILS = [
+  { id:'spark_mult', name:'Twin-Wand',      desc:'+0.15x Mult per spell cast (caps at 4.5x).', reqScore:0 },
+  { id:'ward_chips', name:'Aegis Seal',     desc:'+10 Score whenever you gain Ward.', reqScore:0 },
+  { id:'hex_surge',  name:'Hex Prism',      desc:'+0.5x Mult when applying Weak or Vuln.', reqScore:0 },
+  { id:'over_boom',  name:'Overcast Crown', desc:'Overcast deals +6 dmg & +0.7x Mult.', reqScore:0 },
+  { id:'curfew_eye', name:'Curfew Eye',     desc:'+0.25x Mult per spell in Endless.', reqScore:1500 },
+  { id:'vault_fang', name:'Vault Fang',     desc:'Overcast deals +10 dmg & +1.0x Mult.', reqScore:4000 }
+];
+const ARCHETYPES = [
+  { id:'ward_sponge', name:'WARD-SPONGER', tip:'Opens with Ward; rewards Shatter-Ward & Ward Slam.' },
+  { id:'chain_tax',   name:'CHAIN-TAXER',  tip:'3rd spell in a turn triggers a 2-dmg Curfew Snap.' },
+  { id:'hex_cleaner', name:'HEX-CLEANER',  tip:'Purges Weak & Vuln once after Turn 2.' },
+  { id:'clock_scaler',name:'CLOCK-SCALER', tip:'Gains +2 dmg every turn from Turn 3 onward.' }
+];
+const CURIOS = [
+  { id:'hourglass', name:'Cracked Hourglass', desc:'Draw +1 spell on Turn 1 of every duel.' },
+  { id:'watch',     name:'Silver Pocket-Watch', desc:'+2 Ward on Turn 1 of every duel.' },
+  { id:'brooch',    name:'Cinder Brooch', desc:'First attack each duel deals +2 dmg.' },
+  { id:'vial',      name:'Vial of Draught', desc:'+4 Max HP and heal 4 HP now.' }
+];
+const SPELLS = {
+  flick_strike:  { id:'flick_strike',  name:'Flick-Strike',   type:'attack', cost:1, dmg:6, desc:'Deal 6 damage.' },
+  aegis_bubble:  { id:'aegis_bubble',  name:'Aegis Bubble',   type:'ward',   cost:1, ward:6, desc:'Gain 6 Ward.' },
+  cinder_puff:   { id:'cinder_puff',   name:'Cinder Puff',    type:'attack', cost:1, dmg:4, ward:3, desc:'4 dmg & 3 Ward.' },
+  focus_sip:     { id:'focus_sip',     name:'Focus Sip',      type:'skill',  cost:0, draw:1, desc:'Draw 1 spell (cycle).' },
+  disarm_snap:   { id:'disarm_snap',   name:'Disarming Snap', type:'hex',    cost:1, dmg:5, weak:2, desc:'5 dmg & 2 Weak.' },
+  petrify_gaze:  { id:'petrify_gaze',  name:'Petrifying Gaze',type:'hex',    cost:1, vuln:2, ward:4, desc:'2 Vuln & 4 Ward.' },
+  shatter_ward:  { id:'shatter_ward',  name:'Shatter-Ward',   type:'attack', cost:2, dmg:14, vuln:1, desc:'14 dmg & 1 Vuln.' },
+  iron_skin:     { id:'iron_skin',     name:'Iron-Skin',      type:'ward',   cost:2, ward:14, thorns:2, desc:'14 Ward & 2 Thorns.' },
+  ward_slam:     { id:'ward_slam',     name:'Ward Slam',      type:'attack', cost:1, wardDmg:true, desc:'Dmg equal to Ward.' },
+  goblet_gambit: { id:'goblet_gambit', name:"Chalice Gambit",type:'skill',  cost:0, dmgSelf:4, focus:2, draw:1, desc:'-4 HP: +2 Focus, draw 1.' },
+  stags_charge:  { id:'stags_charge',  name:"Antler Rush",  type:'attack', cost:1, dmg:5, hits:2, desc:'Deal 5 dmg twice.' },
+  patron_light:  { id:'patron_light',  name:'Luminar Ward',   type:'ward',   cost:1, ward:8, heal:4, desc:'8 Ward & heal 4 HP.' },
+  serpent_coil:  { id:'serpent_coil',  name:"Serpent's Coil", type:'hex',    cost:1, dmg:4, weak:1, vuln:1, desc:'4 dmg, 1 Weak, 1 Vuln.' },
+  starfall_surge:{ id:'starfall_surge',name:'Starfall Surge', type:'attack', cost:1, dmg:14, banish:true, desc:'14 dmg. Banish this duel.' },
+  aegis_counter: { id:'aegis_counter', name:'Aegis Counter',  type:'attack', cost:1, dmg:6, wardCombo:true, desc:'6 dmg (2x if Ward cast).' },
+  hex_detonate:  { id:'hex_detonate',  name:'Hex Detonate',   type:'hex',    cost:1, dmg:5, hexCombo:7, desc:'5 dmg (+7 if Weak/Vuln).' },
+  siphon_spark:  { id:'siphon_spark',  name:'Siphon Spark',   type:'skill',  cost:1, dmg:7, siphon:true, desc:'7 dmg. Break Ward/KO: +1F & draw.' }
+};
+const DRAFT_POOL = ['disarm_snap','petrify_gaze','shatter_ward','iron_skin','ward_slam','goblet_gambit','stags_charge','patron_light','serpent_coil','cinder_puff','starfall_surge','aegis_counter','hex_detonate','siphon_spark'];
+const HOUSES = [
+  { id:'lion',    name:'Crimson Lion',    title:'Brave Wizard',   color:'#ef4444', hp:55, bonus:'cinder_puff' },
+  { id:'serpent', name:'Emerald Serpent', title:'Cunning Wizard', color:'#22c55e', hp:48, bonus:'disarm_snap' },
+  { id:'raven',   name:'Bronze Raven',    title:'Quick Wizard',   color:'#3b82f6', hp:46, bonus:'focus_sip' },
+  { id:'badger',  name:'Amber Badger',    title:'Sturdy Wizard',  color:'#f59e0b', hp:60, bonus:'aegis_bubble' }
+];
+const DUNGEON_1 = [
+  { id:'r1', name:'Barnaby Quill',   sub:'First-Year Duelist',  kind:'student',  color:'#eab308', hp:30, moves:[{name:'Spark Puff',dmg:6},{name:'Trip Shield',ward:5}] },
+  { id:'r2', name:'Cressida Vale',  sub:'Senior Prefect',      kind:'prefect',  color:'#a855f7', hp:40, moves:[{name:'Sting Hex',dmg:8},{name:'Silk Ward',ward:7},{name:'Jinx Bolt',dmg:6,weak:1}] },
+  { id:'r3', name:'Sir Cobweb',    sub:'Tower Poltergeist',   kind:'ghost',    color:'#94a3b8', hp:48, moves:[{name:'Chalk Storm',dmg:9},{name:'Wail Hex',dmg:5,vuln:2},{name:'Dust Shroud',ward:9}] },
+  { id:'r4', name:'Cedric Vance',    sub:'Champion Duelist',    kind:'duelist',  color:'#f59e0b', hp:56, moves:[{name:'Sun-Lance',dmg:11},{name:'Lion Aegis',ward:10},{name:'Double Flick',dmg:12}] },
+  { id:'r5', name:'Proctor Vesper',  sub:'Curfew Enforcer',     kind:'archmage', color:'#e6b85c', hp:76, boss:true, moves:[{name:'Lantern Flare',dmg:14},{name:'Sigil Hide',ward:12,thorns:2},{name:'Curfew Roar',dmg:10,weak:2}] }
+];
+const DUNGEON_2 = [
+  { id:'r6',  name:'Pippa Thorne',    sub:'Charms Apprentice',  kind:'student',  color:'#22c55e', hp:38, moves:[{name:'Echo Puff',dmg:8},{name:'Dew Ward',ward:7,heal:4}] },
+  { id:'r7',  name:'Vespera Wail',   sub:'Choir Specter',       kind:'banshee',  color:'#818cf8', hp:48, moves:[{name:'Dirge Lash',dmg:10},{name:'Veil Coat',ward:9,thorns:2},{name:'Sigh Hex',dmg:8,weak:2}] },
+  { id:'r8',  name:'Master Rowan',sub:'Herbology Master',    kind:'archmage', color:'#16a34a', hp:58, moves:[{name:'Sap Bolt',dmg:13},{name:'Iron Howl',dmg:9,vuln:2},{name:'Root Aegis',ward:11,heal:5}] },
+  { id:'r9',  name:'Watch Prefect',  sub:'Detention Duelist',   kind:'prefect',  color:'#dc2626', hp:68, moves:[{name:'Wand Cleave',dmg:15},{name:'Ward Wall',ward:12,thorns:2},{name:'Fog Hex',dmg:11,weak:2}] },
+  { id:'r10', name:'Conservatory Warden',    sub:'Conservatory Boss',   kind:'golem',    color:'#4ade80', hp:96, boss:true, moves:[{name:'Stone Quake',dmg:17},{name:'Runic Bark',ward:15,thorns:3,heal:6},{name:'Hex Storm',dmg:13,vuln:2}] }
+];
+const DUNGEON_3 = [
+  { id:'r11', name:'Gilded Sentinel', sub:'Vault Sentinel',     kind:'gargoyle', color:'#94a3b8', hp:54, moves:[{name:'Halberd Swing',dmg:13},{name:'Plate Ward',ward:12,thorns:2}] },
+  { id:'r12', name:'Binding Folio', sub:'Floating Tome',      kind:'ghost',    color:'#c084fc', hp:66, moves:[{name:'Ink Lash',dmg:14,vuln:2},{name:'Parchment Wall',ward:13}] },
+  { id:'r13', name:'Umbral Duelist',  sub:'Midnight Wizard',    kind:'duelist',  color:'#ef4444', hp:76, moves:[{name:'Umbra Strike',dmg:17},{name:'Hex Veil',dmg:12,weak:2}] },
+  { id:'r14', name:'Pendulum Arbiter',sub:'Vault Magus',       kind:'archmage', color:'#fbbf24', hp:86, moves:[{name:'Brass Pulse',dmg:18,heal:5},{name:'Gear Aegis',ward:15,thorns:3}] },
+  { id:'r15', name:"Dean's Specter",sub:'Vault Sovereign',  kind:'shade',    color:'#f43f5e', hp:115, boss:true, moves:[{name:'Curfew Decree',dmg:20,vuln:2},{name:'Obsidian Ward',ward:18,thorns:3},{name:'Void Pulse',dmg:16,weak:2}] }
+];
+
+const YEAR_BOSSES = {
+  y1: { id:'yb1', name:'Lavatory Brute',     sub:'Y1 BOSS • Heavy Club',      kind:'golem',    color:'#65a30d', hp:48, boss:true, yearBoss:true, intro:'"GRR... SMELLY WIZARD..."', ko:'"BONK... dizzy..."',
+        moves:[{name:'Club Slam',dmg:9},{name:'Snot Shroud',ward:7},{name:'Roar',dmg:6,weak:1}] },
+  y2: { id:'yb2', name:'Basilisk Echo',    sub:'Y2 BOSS • Venom Fang',      kind:'shade',    color:'#16a34a', hp:58, boss:true, yearBoss:true, intro:'"Look into the pipes, first-year."', ko:'"Sss... sealed again..."',
+        moves:[{name:'Venom Lash',dmg:10,vuln:1},{name:'Scale Coil',ward:9,thorns:2},{name:'Hiss Gaze',dmg:8,weak:2}] },
+  y3: { id:'yb3', name:'Hollow Choir',       sub:'Y3 BOSS • Chill Aura',      kind:'banshee',  color:'#64748b', hp:68, boss:true, yearBoss:true, intro:'"Feel the corridor go cold..."', ko:'"Too... bright..."',
+        moves:[{name:'Frost Kiss',dmg:11,weak:2},{name:'Mist Veil',ward:10,heal:4},{name:'Despair Wail',dmg:9,vuln:2}] },
+  y4: { id:'yb4', name:'Chalice Champion',      sub:'Y4 BOSS • 0-Ward Tax',   kind:'duelist',  color:'#f59e0b', hp:78, boss:true, yearBoss:true, intro:'"Only one name comes out of the cup."', ko:'"Take the cup... well played."',
+        moves:[{name:'Blazing Lance',dmg:14},{name:'Golden Aegis',ward:12},{name:'Twin Flare',dmg:12,vuln:1}] },
+  y5: { id:'yb5', name:'High Inspector',     sub:'Y5 BOSS • Decree Tax',      kind:'prefect',  color:'#ec4899', hp:88, boss:true, yearBoss:true, intro:'"Hem, hem. New decree: no magic after dark."', ko:'"I will have order! ...Next term."',
+        moves:[{name:'Quill Decree',dmg:13,weak:2},{name:'Pink Shield',ward:14,thorns:2},{name:'Detention Stamp',dmg:15}] },
+  y6: { id:'yb6', name:'Prince Echo',      sub:'Y6 BOSS • Hex Alchemist',   kind:'archmage', color:'#7c3aed', hp:98, boss:true, yearBoss:true, intro:'"Always... mind your wandwork."', ko:'"Impressive... for a student."',
+        moves:[{name:'Severing Lash',dmg:16,vuln:1},{name:'Pitch Draught',ward:13,heal:6},{name:'Hushed Riposte',dmg:13,weak:2}] },
+  y7: { id:'yb7', name:'Eclipse Sovereign',      sub:'Y7 BOSS • Heal Thorns',     kind:'shade',    color:'#ef4444', hp:115, boss:true, yearBoss:true, intro:'"No student stays past curfew unpunished."', ko:'"Impossible... my wand..."',
+        moves:[{name:'Emerald Flash',dmg:19},{name:'Fanged Ward',ward:16,thorns:3},{name:'Hex Pulse',dmg:15,vuln:2}] },
+};
+const SCHOOL_YEARS = [
+  { key:'y1', num:1, name:'Year 1', sub:'Foundations & Sparks', hpMult:1.00, dmgAdd:0, wardAdd:0,  evoTier:1, rivals:[DUNGEON_1[0], DUNGEON_1[1], DUNGEON_1[2], YEAR_BOSSES.y1] },
+  { key:'y2', num:2, name:'Year 2', sub:'Sub-Levels & Drains',  hpMult:1.10, dmgAdd:1, wardAdd:2,  evoTier:1, rivals:[DUNGEON_1[1], DUNGEON_1[2], DUNGEON_1[3], YEAR_BOSSES.y2] },
+  { key:'y3', num:3, name:'Year 3', sub:'Village & Wraiths',    hpMult:1.20, dmgAdd:2, wardAdd:4,  evoTier:2, rivals:[DUNGEON_2[0], DUNGEON_2[1], DUNGEON_2[2], YEAR_BOSSES.y3] },
+  { key:'y4', num:4, name:'Year 4', sub:'Chalice Curfew',       hpMult:1.30, dmgAdd:3, wardAdd:6,  evoTier:2, rivals:[DUNGEON_2[1], DUNGEON_2[2], DUNGEON_2[3], YEAR_BOSSES.y4] },
+  { key:'y5', num:5, name:'Year 5', sub:'Mid-Term Edicts',      hpMult:1.42, dmgAdd:4, wardAdd:8,  evoTier:3, rivals:[DUNGEON_3[0], DUNGEON_3[1], DUNGEON_3[2], YEAR_BOSSES.y5] },
+  { key:'y6', num:6, name:'Year 6', sub:'Brewing & Cipher',     hpMult:1.54, dmgAdd:5, wardAdd:10, evoTier:3, rivals:[DUNGEON_3[1], DUNGEON_3[2], DUNGEON_3[3], YEAR_BOSSES.y6] },
+  { key:'y7', num:7, name:'Year 7', sub:'Senior Finals',        hpMult:1.68, dmgAdd:6, wardAdd:12, evoTier:4, rivals:[DUNGEON_3[0], DUNGEON_3[2], DUNGEON_3[3], YEAR_BOSSES.y7] }
+];
+const HOUSE_EVO_SPELLS = {
+  lion:    ['cinder_puff', 'stags_charge', 'shatter_ward', 'ward_slam'],
+  serpent: ['disarm_snap', 'serpent_coil', 'petrify_gaze', 'shatter_ward'],
+  raven:   ['focus_sip',   'flick_strike', 'goblet_gambit','stags_charge'],
+  badger:  ['aegis_bubble','iron_skin',    'patron_light', 'ward_slam']
+};
+function getUnlockedYearNum(meta) {
+  const clears = meta.yearClears || {};
+  let unlocked = 1;
+  for (let i = 1; i <= 6; i++) {
+    if (clears['y' + i]) unlocked = i + 1;
+    else break;
+  }
+  return Math.min(7, unlocked);
+}
+function getHouseEvoTier(meta) {
+  const clears = meta.yearClears || {};
+  let count = 0;
+  for (let i = 1; i <= 7; i++) if (clears['y' + i]) count++;
+  if (count >= 5) return 4;
+  if (count >= 3) return 3;
+  if (count >= 2) return 2;
+  return 1;
+}
+
+const HOUSE_PASSIVES = {
+  lion:    { tier3:'Lion Resolve: +3 Ward on Turn 1.',         tier4:'Pride Surge: First attack each duel +3 dmg.' },
+  serpent: { tier3:'Venom Fang: Hex spells deal +2 bonus dmg.', tier4:'Basilisk Gaze: Start duels with 1 Vuln on rival.' },
+  raven:   { tier3:'Quill Tempo: Draw +1 spell on Turn 1.',     tier4:'Aether Spark: Overcast grants +1 Focus.' },
+  badger:  { tier3:'Burrow Guard: +4 Ward on Turn 1.',        tier4:'Stoneheart: Gain +3 HP after each duel win.' }
+};
+const RIVAL_BANTER = {
+  r1:  { intro:'"Dropped your wand already, first-year?"', ko:'"Alright, alright—keep your voice down!"' },
+  r2:  { intro:'"Curfew slips go straight to the prefect desk."', ko:'"Fine... I did not see you in the corridor."' },
+  r3:  { intro:'"CHALK AND DUST! Who let you out?"', ko:'"Agh—my ectoplasm!"' },
+  r4:  { intro:'"Keep up if you want the trophy."', ko:'"Fair play. Good footwork."' },
+  r5:  { intro:'"Lights out. Hand over that wand."', ko:'"You have nerve—back to your dorms."' },
+  r6:  { intro:'"Mind the potting soil—it bites."', ko:'"My earmuffs!"' },
+  r7:  { intro:'"Hear the choir tuning up for detention?"', ko:'"Too loud... fading out..."' },
+  r8:  { intro:'"Pruning time, and you look overgrown."', ko:'"Watch the roots!"' },
+  r9:  { intro:'"Detention shifts build character."', ko:'"Tch—calling backup."' },
+  r10: { intro:'"The conservatory answers to no curfew."', ko:'"Timber..."' },
+  r11: { intro:'"HALT. Vault clearance required."', ko:'"Clank... systems... offline."' },
+  r12: { intro:'"Pages turn sharper after midnight."', ko:'"Ink... smudged..."' },
+  r13: { intro:'"You brought a spark to a shadow duel."', ko:'"Vanishing..."' },
+  r14: { intro:'"Tick. Tock. Time is up."', ko:'"Mainspring... snapped."' },
+  r15: { intro:'"No one outruns the sovereign of curfew."', ko:'"Until next term..."' }
+};
+function getSynergyTag(spell) {
+  if (!spell) return 'Flex';
+  if (spell.cost === 0 || spell.draw) return 'Overcast Engine';
+  if (spell.ward || spell.wardDmg) return 'Ward Payoff';
+  if (spell.weak || spell.vuln) return 'Hex Setup';
+  return 'Tempo Burst';
+}
+
+let selectedHouse = HOUSES[0], hardMode = false, state = null, rng = Math.random, timers = [], resetArmed = false, rewardLock = false, pickLock = false;
+function later(fn, ms) { const id = setTimeout(fn, ms); timers.push(id); return id; }
+function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+function pulseVfx(boxId, cls) { const el = document.getElementById(boxId); if (!el) return; el.classList.remove('vfx-attack','vfx-ward','vfx-hex','shake'); void el.offsetWidth; el.classList.add(cls); }
+function spawnBolt(color='#fde047') {
+  const el = document.createElement('div');
+  el.className = 'bolt-vfx';
+  el.innerHTML = `<svg width="26" height="26" viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="4" y="1" width="4" height="10" fill="${color}"/><rect x="1" y="4" width="10" height="4" fill="#ffffff"/></svg>`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 360);
+}
+function showArchetypeTip() {
+  if (state && state.archetype) { setBanner(`${state.archetype.name}: ${state.archetype.tip}`); sfx(520, 0.06, 'sine', 0.03); }
+}
+function showKeywordTip(kind) {
+  const tips = {
+    chain: 'Overcast: Play 3 spells in one turn to fire a free +3 Magic Spark.',
+    weak: 'Weak: Cuts attack damage by 25%.',
+    vuln: 'Vuln: Increases damage taken by 50%.',
+    thorns: 'Thorns: Reflects flat damage back whenever struck.'
+  };
+  setBanner(tips[kind] || '');
+  sfx(520, 0.06, 'sine', 0.03);
+}
+
+
+const WIZARD_FIRST = ['Alder','Bram','Cael','Dorian','Elowen','Fen','Gideon','Rowan','Cassian','Lysander','Maren','Orin','Thalia','Corvus','Isolde'];
+const WIZARD_LAST  = ['Ashford','Bramble','Crowe','Dunmore','Finch','Hawthorne','Lark','Nightshade','Pendelton','Ravenscroft','Thorn','Vane','Waverly','Winter'];
+const ROBE_STYLES = [
+  { id:'classic',   label:'Founder Classic', scarf:null,      trim:'#fde047', reqClears:0 },
+  { id:'moonlight', label:'Moonlit Silver',  scarf:'#38bdf8', trim:'#e2e8f0', reqClears:1 },
+  { id:'ember',     label:'Ember & Brass',   scarf:'#f97316', trim:'#fef08a', reqClears:2 },
+  { id:'velvet',    label:'Midnight Velvet', scarf:'#a855f7', trim:'#f5d0fe', reqClears:4 },
+  { id:'dean_gold', label:"Dean's Regalia",  scarf:'#eab308', trim:'#ffffff', reqClears:6 }
+];
+const WAND_CHARMS = [
+  { id:'spark',   label:'Amber Spark',  color:'#fde047', reqClears:0 },
+  { id:'frost',   label:'Frost Star',   color:'#7dd3fc', reqClears:1 },
+  { id:'venom',   label:'Venom Gem',    color:'#4ade80', reqClears:3 },
+  { id:'eclipse', label:'Eclipse Core', color:'#f43f5e', reqClears:5 }
+];
+
+function getTotalYearClears(meta) {
+  const yc = (meta && meta.yearClears) || {};
+  let n = 0;
+  for (let i = 1; i <= 7; i++) if (yc['y' + i]) n++;
+  return n;
+}
+function getWizardProfile() {
+  const m = loadMeta();
+  m.wizard = m.wizard || { name:'', robe:'classic', charm:'spark' };
+  return m.wizard;
+}
+function setCustomWizardName(val) {
+  const clean = String(val || '').replace(/[^\w\s'\-]/g, '').trim().slice(0, 18);
+  const m = loadMeta();
+  m.wizard = m.wizard || { name:'', robe:'classic', charm:'spark' };
+  m.wizard.name = clean;
+  saveMeta(m);
+  renderTitle();
+  if (state) renderCombat();
+}
+function randomizeWizardName() {
+  const f = WIZARD_FIRST[Math.floor(Math.random() * WIZARD_FIRST.length)];
+  const l = WIZARD_LAST[Math.floor(Math.random() * WIZARD_LAST.length)];
+  setCustomWizardName(`${f} ${l}`);
+  sfx(620, 0.08, 'triangle', 0.04);
+  const inp = document.getElementById('wizardNameInput');
+  const winp = document.getElementById('wardrobeNameInput');
+  const name = getWizardProfile().name;
+  if (inp) inp.value = name;
+  if (winp) winp.value = name;
+  if (!document.getElementById('wardrobeModal').classList.contains('hidden')) openWardrobe();
+}
+function renderCustomWizard(house, size=54, bob=true) {
+  const prof = getWizardProfile();
+  const robe = ROBE_STYLES.find(r => r.id === prof.robe) || ROBE_STYLES[0];
+  const charm = WAND_CHARMS.find(c => c.id === prof.charm) || WAND_CHARMS[0];
+  const scarf = robe.scarf || house.color;
+  const trim = robe.trim || '#fde047';
+  const base = pixelWizard(scarf, trim, size, bob);
+  const extra = `<rect x="19" y="8" width="3" height="3" fill="${charm.color}"/><rect x="20" y="7" width="1" height="1" fill="#ffffff"/>`;
+  return base.replace('</svg>', extra + '</svg>');
+}
+function openWardrobe() {
+  const meta = loadMeta();
+  const clears = getTotalYearClears(meta);
+  const prof = getWizardProfile();
+  const winp = document.getElementById('wardrobeNameInput');
+  if (winp) winp.value = prof.name || '';
+  const hint = document.getElementById('wardrobeUnlockHint');
+  if (hint) hint.textContent = `Terms cleared: ${clears}/7 • Higher tiers unlock new robes & wand cores.`;
+  document.getElementById('robePaletteGrid').innerHTML = ROBE_STYLES.map(r => {
+    const unlocked = clears >= r.reqClears;
+    const active = prof.robe === r.id;
+    return `<button type="button" ${unlocked ? `onclick="pickRobe('${r.id}')"` : 'disabled'} class="cosmetic-pill text-left ${active ? 'cosmetic-active' : ''} ${!unlocked ? 'cosmetic-locked' : ''}">
+      <div class="truncate">${r.label}</div>
+      <div class="text-[8px] text-[#6b647d]">${unlocked ? (active ? 'EQUIPPED' : 'UNLOCKED') : `REQ ${r.reqClears} TERM${r.reqClears>1?'S':''}`}</div>
+    </button>`;
+  }).join('');
+  document.getElementById('charmGrid').innerHTML = WAND_CHARMS.map(c => {
+    const unlocked = clears >= c.reqClears;
+    const active = prof.charm === c.id;
+    return `<button type="button" ${unlocked ? `onclick="pickCharm('${c.id}')"` : 'disabled'} class="cosmetic-pill text-left flex items-center gap-1.5 ${active ? 'cosmetic-active' : ''} ${!unlocked ? 'cosmetic-locked' : ''}">
+      <span class="w-3 h-3 rounded-full border border-[#161326] shrink-0" style="background:${c.color}"></span>
+      <div class="min-w-0">
+        <div class="truncate">${c.label}</div>
+        <div class="text-[8px] text-[#6b647d]">${unlocked ? (active ? 'EQUIPPED' : 'UNLOCKED') : `REQ ${c.reqClears} TERM${c.reqClears>1?'S':''}`}</div>
+      </div>
+    </button>`;
+  }).join('');
+  const prev = document.getElementById('wardrobePreview');
+  if (prev) prev.innerHTML = renderCustomWizard(selectedHouse, 54, true);
+  document.getElementById('wardrobeModal').classList.remove('hidden');
+}
+function pickRobe(id) {
+  const m = loadMeta();
+  m.wizard = getWizardProfile();
+  m.wizard.robe = id;
+  saveMeta(m);
+  sfx(540, 0.08, 'sine', 0.05);
+  openWardrobe(); renderTitle();
+}
+function pickCharm(id) {
+  const m = loadMeta();
+  m.wizard = getWizardProfile();
+  m.wizard.charm = id;
+  saveMeta(m);
+  sfx(640, 0.08, 'sine', 0.05);
+  openWardrobe(); renderTitle();
+}
+
+
+const DORM_KEEPSAKES = [
+  { id:'none',    req:0, label:'DORMITORY KEEPSAKE: CLEAR Y1–Y7 TO UNLOCK ENDLESS', ward:0, dmg:0, score:0 },
+  { id:'lantern', req:3, label:'KEEPSAKE: LANTERN TAG (+20 SCORE/DUEL)',             ward:0, dmg:0, score:20 },
+  { id:'crest',   req:5, label:'KEEPSAKE: CREST SEAL (+35 SCORE/DUEL)',              ward:0, dmg:0, score:35 },
+  { id:'seal',    req:7, label:'GRADUATE HONOR: +60 SCORE/DUEL & ENDLESS OPEN',      ward:0, dmg:0, score:60 }
+];
+function getDormKeepsake(meta) {
+  const clears = getTotalYearClears(meta);
+  let active = DORM_KEEPSAKES[0];
+  for (const k of DORM_KEEPSAKES) if (clears >= k.req) active = k;
+  return active;
+}
+function getSpellRarity(spell) {
+  if (!spell) return '';
+  if (spell.cost >= 2 || spell.wardDmg || spell.hits) return 'rarity-epic';
+  if (spell.weak || spell.vuln || spell.heal || spell.thorns) return 'rarity-rare';
+  return '';
+}
+function getBossTelegraphNote(st) {
+  if (!st || !st.enemy) return '';
+  if (st.enemy.id === 'yb4' && st.ward === 0) return 'WARN: 0 Ward -> +3 Cup Tax!';
+  if (st.enemy.id === 'yb7' && (st.duelTurn + 1) % 3 === 0) return 'WARN: Turn-3 Chime next!';
+  if (st.enemy.boss && !st.enraged && st.enemyHp <= st.enemyMaxHp * 0.65) return 'BOSS: Near Enrage!';
+  return '';
+}
+
+
+function isEndlessUnlocked(meta) {
+  return getTotalYearClears(meta) >= 7;
+}
+function buildRunCode(entry) {
+  const safeName = String(entry.name || 'Wizard').replace(/[|\n]/g, '').slice(0, 16);
+  return `AC1|${safeName}|${entry.house}|${entry.mode}|${entry.score}|${entry.duels}|${entry.grade}`;
+}
+function recordLeaderboardEntry(entry) {
+  const m = loadMeta();
+  m.leaderboard = Array.isArray(m.leaderboard) ? m.leaderboard : [];
+  m.leaderboard.push(entry);
+  m.leaderboard.sort((a, b) => (b.score || 0) - (a.score || 0) || (b.duels || 0) - (a.duels || 0));
+  m.leaderboard = m.leaderboard.slice(0, 12);
+  saveMeta(m);
+}
+function openLeaderboard() {
+  const m = loadMeta();
+  const rows = Array.isArray(m.leaderboard) ? m.leaderboard : [];
+  const box = document.getElementById('leaderboardRows');
+  if (box) {
+    if (!rows.length) {
+      box.innerHTML = '<div class="hud-pill rounded-xl p-3 text-center text-xs font-bold text-[#6b647d]">No recorded runs yet. Clear terms or finish a Daily/Endless run!</div>';
+    } else {
+      box.innerHTML = rows.slice(0, 8).map((r, i) => {
+        const code = buildRunCode(r);
+        return `<div class="hud-pill rounded-xl p-2 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-pixel text-[10px] font-bold text-[#161326] truncate">#${i+1} ${r.name || r.house} • ${r.score} PTS</div>
+            <div class="text-[10px] font-semibold text-[#6b647d] truncate">${r.house} • ${r.mode} • D${r.duels} • Rank ${r.grade}${r.isMate ? ' • MATE' : ''}</div>
+          </div>
+          <button type="button" onclick="copyMateCode('${encodeURIComponent(code)}', this)" class="px-2 py-1 rounded-lg bg-[#fff3c4] border border-[#161326] font-pixel text-[8px] font-bold shrink-0">Code</button>
+        </div>`;
+      }).join('');
+    }
+  }
+  document.getElementById('leaderboardModal').classList.remove('hidden');
+}
+function copyMateCode(encoded, btn) {
+  const code = decodeURIComponent(encoded);
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(code).catch(() => {});
+  if (btn) { const prev = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = prev; }, 1100); }
+}
+function importMateCode() {
+  const inp = document.getElementById('mateCodeInput');
+  const stEl = document.getElementById('mateCompareStatus');
+  if (!inp) return;
+  const parts = String(inp.value || '').trim().split('|');
+  if (parts.length < 7 || parts[0] !== 'AC1') {
+    if (stEl) stEl.textContent = 'Invalid code format. Expected AC1|Name|House|Mode|Score|Duels|Grade.';
+    return;
+  }
+  const entry = {
+    name: parts[1].slice(0, 16) || 'Mate',
+    house: parts[2].slice(0, 20) || 'House',
+    mode: parts[3].slice(0, 18) || 'Run',
+    score: Math.max(0, parseInt(parts[4], 10) || 0),
+    duels: Math.max(0, parseInt(parts[5], 10) || 0),
+    grade: (parts[6] || 'B').slice(0, 2).toUpperCase(),
+    isMate: true
+  };
+  recordLeaderboardEntry(entry);
+  inp.value = '';
+  if (stEl) stEl.textContent = `Added ${entry.name} (${entry.score} PTS) to leaderboard.`;
+  openLeaderboard();
+}
+
+let forgeMode = 'upgrade';
+function cloneSpellObj(sp) { return Object.assign({}, sp); }
+function upgradeSpellObj(sp) {
+  const up = cloneSpellObj(sp);
+  if (up.upgraded) return up;
+  up.upgraded = true;
+  up.name = up.name + '+';
+  if (up.dmg) up.dmg += 3;
+  if (up.ward) up.ward += 3;
+  if (up.heal) up.heal += 2;
+  if (up.weak) up.weak += 1;
+  if (up.vuln) up.vuln += 1;
+  if (up.thorns) up.thorns += 1;
+  if (up.hexCombo) up.hexCombo += 3;
+  if (up.draw && up.cost > 0) up.cost = Math.max(0, up.cost - 1);
+  up.desc = [
+    up.dmg ? `${up.dmg}${up.hits ? '×'+up.hits : ''} dmg` : '',
+    up.wardDmg ? 'Dmg = Ward' : '',
+    up.wardCombo ? '(2x if Ward cast)' : '',
+    up.hexCombo ? `(+${up.hexCombo} if Weak/Vuln)` : '',
+    up.siphon ? 'Break Ward/KO: +1F & draw' : '',
+    up.ward ? `+${up.ward} Ward` : '',
+    up.heal ? `Heal ${up.heal}` : '',
+    up.weak ? `${up.weak} Weak` : '',
+    up.vuln ? `${up.vuln} Vuln` : '',
+    up.thorns ? `${up.thorns} Thorns` : '',
+    up.focus ? `+${up.focus} Focus` : '',
+    up.draw ? `Draw ${up.draw}` : '',
+    up.banish ? 'Banish' : ''
+  ].filter(Boolean).join(', ') + '.';
+  return up;
+}
+function openForgeModal() {
+  forgeMode = 'upgrade';
+  renderForgeGrid();
+  document.getElementById('forgeModal').classList.remove('hidden');
+}
+function setForgeMode(m) { forgeMode = m; renderForgeGrid(); }
+function renderForgeGrid() {
+  if (!state) return;
+  ['upgrade','clone','burn'].forEach(t => {
+    const el = document.getElementById('forgeTab' + t.charAt(0).toUpperCase() + t.slice(1));
+    if (el) el.style.background = (forgeMode === t) ? '#ffe89e' : '#fff9ec';
+  });
+  const grid = document.getElementById('forgeGrid');
+  if (!grid) return;
+  grid.innerHTML = state.masterDeck.map((c, i) => {
+    const disabled = (forgeMode === 'upgrade' && c.upgraded) || (forgeMode === 'burn' && state.masterDeck.length <= 5);
+    const badge = forgeMode === 'upgrade' ? (c.upgraded ? 'MAX' : '+UPG') : (forgeMode === 'clone' ? 'CLONE' : 'BURN');
+    return `<button type="button" ${disabled ? 'disabled' : `onclick="applyForgeAction(${i})"`} class="spell-card type-${c.type} ${getSpellRarity(c)} p-2 text-left flex flex-col gap-0.5 ${disabled ? 'opacity-40' : ''}">
+      <div class="flex justify-between font-pixel text-[8px]"><span class="uppercase text-[#6b647d]">${c.type} • ${c.cost}F</span><span class="text-[#b45309]">${badge}</span></div>
+      <div class="font-pixel text-[10px] font-bold text-[#161326] truncate">${c.name}</div>
+      <div class="text-[9px] text-[#4b4559] truncate">${c.desc}</div>
+    </button>`;
+  }).join('');
+}
+function proceedToNextDuel() {
+  state.round++;
+  const nextTpl = state.ladder[state.round];
+  if (nextTpl && nextTpl.boss && state.mode !== 'daily') {
+    const gn = document.getElementById('gambleBossName');
+    if (gn) gn.textContent = `${nextTpl.name} Ahead!`;
+    document.getElementById('gambleModal').classList.remove('hidden');
+    return;
+  }
+  state.curfewGamble = false;
+  startDuel();
+}
+function resolveCurfewGamble(takeDare) {
+  closeModal('gambleModal');
+  state.curfewGamble = !!takeDare;
+  if (takeDare) {
+    state.hp = Math.max(1, state.hp - 6);
+    sfx(180, 0.16, 'sawtooth', 0.06);
+  } else {
+    sfx(460, 0.08, 'sine', 0.04);
+  }
+  startDuel();
+}
+function applyForgeAction(idx) {
+  if (!state || !state.masterDeck[idx]) return;
+  if (forgeMode === 'upgrade') {
+    state.masterDeck[idx] = upgradeSpellObj(state.masterDeck[idx]);
+    sfx(760, 0.14, 'triangle', 0.06);
+  } else if (forgeMode === 'clone') {
+    state.masterDeck.push(cloneSpellObj(state.masterDeck[idx]));
+    sfx(640, 0.12, 'sine', 0.06);
+  } else if (forgeMode === 'burn' && state.masterDeck.length > 5) {
+    state.masterDeck.splice(idx, 1);
+    sfx(240, 0.12, 'sawtooth', 0.05);
+  }
+  closeModal('forgeModal');
+  proceedToNextDuel();
+}
+function skipForge() {
+  closeModal('forgeModal');
+  proceedToNextDuel();
+}
+function flashBossScreen() {
+  const f = document.createElement('div');
+  f.className = 'boss-flash-overlay';
+  document.body.appendChild(f);
+  setTimeout(() => f.remove(), 680);
+}
+
+function renderTitle() {
+  const meta = loadMeta();
+  const totalGrimoire = Object.keys(SPELLS).length + DUNGEON_1.length + DUNGEON_2.length + DUNGEON_3.length + Object.keys(YEAR_BOSSES).length + CURIOS.length;
+  document.getElementById('grimoireCount').textContent = `${Object.keys(meta.discovered).length} / ${totalGrimoire}`;
+  document.getElementById('hudStreak').textContent = meta.streak || 0;
+  const tk = String(todayKey());
+  document.getElementById('chestDot').classList.toggle('hidden', meta.lastChest === tk);
+  document.getElementById('blessingTag').textContent = meta.lastChest === tk ? 'Daily Blessing: +5 Max HP' : '';
+  const unclaimed = ACHIEVEMENTS.filter(a => meta.achDone[a.id] && !meta.achClaimed[a.id]);
+  const tDot = document.getElementById('trophyDot');
+  tDot.classList.toggle('hidden', unclaimed.length === 0); tDot.textContent = unclaimed.length;
+  const toast = document.getElementById('achToast');
+  if (unclaimed.length > 0) {
+    document.getElementById('toastPortrait').innerHTML = pixelWizard(selectedHouse.color, '#fde047', 40, false);
+    document.getElementById('toastTitle').textContent = unclaimed[0].name; toast.classList.remove('hidden');
+  } else toast.classList.add('hidden');
+  const dDeck = DAILY_DECKS[todayKey() % DAILY_DECKS.length];
+  document.getElementById('dailySub').textContent = `3-Duel Gauntlet • ${dDeck.name}`;
+  document.getElementById('heroWizardIcon').innerHTML = pixelWizard('#fde047', '#ffffff', 36, false);
+  const sp = SPELLS[selectedHouse.bonus];
+  document.getElementById('activeHousePortrait').innerHTML = renderCustomWizard(selectedHouse, 44, true);
+  const prof = getWizardProfile();
+  const wInp = document.getElementById('wizardNameInput');
+  if (wInp && document.activeElement !== wInp) wInp.value = prof.name || '';
+  document.getElementById('activeHouseName').textContent = selectedHouse.name;
+  const thc = document.getElementById('titleHouseCard'); if (thc) thc.style.borderTopColor = selectedHouse.color;
+  document.getElementById('activeHousePerk').textContent = `${selectedHouse.hp} HP • +1 ${sp.name}`;
+  document.getElementById('diffBtn').textContent = hardMode ? 'Hard' : 'Normal';
+  const unlockedSigils = SIGILS.filter(s => (meta.bestEndlessScore || 0) >= s.reqScore).length;
+  document.getElementById('bestEndlessBar').textContent = `BEST ENDLESS: ${meta.bestEndlessScore || 0} • DUEL ${meta.bestEndlessDuel || 0} • SIGILS ${unlockedSigils}/${SIGILS.length}`;
+  const unlockedYr = getUnlockedYearNum(meta);
+  const evoTier = getHouseEvoTier(meta);
+  const clears = meta.yearClears || {};
+  const progEl = document.getElementById('yearProgressLabel');
+  if (progEl) progEl.textContent = `${unlockedYr}/7 UNLOCKED`;
+  const endlessOk = isEndlessUnlocked(meta);
+  const eBtn = document.getElementById('endlessBtn');
+  const eBadge = document.getElementById('endlessBadge');
+  if (eBtn) eBtn.classList.toggle('opacity-65', !endlessOk);
+  if (eBadge) eBadge.textContent = endlessOk ? '∞ HIGH SCORE' : `CLEAR Y7 (${getTotalYearClears(meta)}/7)`;
+  const evoEl = document.getElementById('evoTierLabel');
+  const evoSpellId = (HOUSE_EVO_SPELLS[selectedHouse.id] || ['cinder_puff'])[evoTier - 1];
+  if (evoEl) evoEl.textContent = `Tier ${evoTier}: ${SPELLS[evoSpellId].name}`;
+  const yg = document.getElementById('yearGrid');
+  if (yg) {
+    yg.innerHTML = SCHOOL_YEARS.map(y => {
+      const isUnlocked = y.num <= unlockedYr;
+      const isCleared = !!clears[y.key];
+      const cls = !isUnlocked
+        ? 'hud-pill opacity-45 cursor-not-allowed'
+        : (isCleared ? 'btn-3d btn-green' : 'btn-3d btn-blue');
+      const tag = !isUnlocked ? 'LOCK' : (isCleared ? 'PASS' : `T${y.evoTier}`);
+      return `<button type="button" ${isUnlocked ? `onclick="startRun('${y.key}')"` : 'disabled'} class="${cls} rounded-xl py-1.5 px-1 flex flex-col items-center justify-center text-center leading-tight" title="${y.name}: ${y.sub}">
+        <span class="font-pixel text-[7px] opacity-90">${tag}</span>
+        <span class="font-pixel text-[9px] font-bold">Y${y.num}</span>
+      </button>`;
+    }).join('');
+  }
+}
+
+function claimDailyChest() {
+  const m = loadMeta(), tk = String(todayKey());
+  if (m.lastChest === tk) { sfx(300, 0.08); return; }
+  m.lastChest = tk; saveMeta(m); sfx(660, 0.14, 'triangle', 0.07); const baseUrl = /^https?:/.test(window.location.href) ? window.location.href.replace(/[^/]*$/, '') : '';
+if (baseUrl) {
+  ['meta[property="og:image"]', 'meta[name="twitter:image"]'].forEach(sel => {
+    const tag = document.querySelector(sel);
+    if (tag) tag.setAttribute('content', baseUrl + '1798831148296.png');
+  });
+}
+(function syncSocialMeta() {
+  if (!/^https?:/.test(window.location.href)) return;
+  const base = window.location.href.replace(/[^/]*$/, '');
+  ['meta[property="og:image"]', 'meta[name="twitter:image"]'].forEach(sel => {
+    const tag = document.querySelector(sel);
+    if (tag) tag.setAttribute('content', base + '1798831148296.png');
+  });
+})();
+
+(function registerInlineSw() {
+  if (!('serviceWorker' in navigator) || !/^https?:/.test(window.location.href)) return;
+  const swCode = `
+    const CACHE = 'after-curfew-v4-0-deckbuilder-sw';
+    self.addEventListener('install', (e) => {
+      self.skipWaiting();
+    });
+    self.addEventListener('activate', (e) => {
+      e.waitUntil(
+        caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      );
+      self.clients.claim();
+    });
+    self.addEventListener('fetch', (e) => {
+      if (e.request.method !== 'GET') return;
+      e.respondWith(
+        fetch(e.request).then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
+          return res;
+        }).catch(() => caches.match(e.request))
+      );
+    });
+  `;
+  try {
+    const blob = new Blob([swCode], { type: 'application/javascript' });
+    const url = URL.createObjectURL(blob);
+    navigator.serviceWorker.register(url).catch(() => {});
+  } catch {}
+})();
+
+renderTitle();
+}
+function openHouses() {
+  const meta = loadMeta();
+  document.getElementById('houseGrid').innerHTML = HOUSES.map(h => {
+    const active = h.id === selectedHouse.id, hc = meta.clears[h.id] || {}, sp = SPELLS[h.bonus];
+    const pip = (ok, col) => `<span class="w-2.5 h-2.5 rounded-full border border-[#161326] ${ok ? col : 'bg-black/15'}"></span>`;
+    return `<button type="button" onclick="pickHouse('${h.id}')" class="w-full hud-pill rounded-2xl p-2.5 text-left ${active ? 'bg-[#fff3c4] ring-2 ring-[#d97706]' : ''}"><div class="flex items-start gap-2.5"><div class="sprite-frame w-12 h-12 rounded-xl flex items-center justify-center shrink-0">${pixelWizard(h.color, '#fde047', 44, false)}</div><div class="min-w-0 flex-1"><div class="flex items-center justify-between gap-1"><div class="font-pixel text-xs font-bold text-[#161326]">${h.name}</div><div class="flex gap-1">${pip(hc.d1,'bg-amber-400')}${pip(hc.d2,'bg-emerald-500')}${pip(hc.d3,'bg-rose-500')}${pip(hc.daily,'bg-purple-500')}</div></div><div class="text-[11px] font-semibold text-[#6b647d]">${h.hp} HP • ${h.title}</div><div class="mt-1 rounded-lg bg-[#f2e6cf] border border-[#161326]/20 px-2 py-1 text-[10px] leading-snug space-y-0.5">
+  <div><span class="font-extrabold text-[#9a3412]">Bonus: ${sp.name} (${sp.cost})</span> — ${sp.desc}</div>
+  <div class="text-[9px] text-[#4b4559]"><b>T3:</b> ${(HOUSE_PASSIVES[h.id]||{}).tier3||''} • <b>T4:</b> ${(HOUSE_PASSIVES[h.id]||{}).tier4||''}</div>
+</div></div></div></button>`;
+  }).join('');
+  document.getElementById('houseModal').classList.remove('hidden');
+}
+function pickHouse(id) { selectedHouse = HOUSES.find(h => h.id === id) || HOUSES[0]; sfx(480, 0.07, 'sine', 0.05); renderTitle(); openHouses(); }
+function openGrimoire() {
+  resetArmed = false;
+  const btn = document.getElementById('resetSaveBtn'); if (btn) btn.textContent = 'Reset Save';
+  const m = loadMeta(), allRivals = [...DUNGEON_1, ...DUNGEON_2, ...DUNGEON_3];
+  const spellItems = Object.values(SPELLS).map(s => `<div class="hud-pill rounded-xl p-2 flex justify-between items-center ${m.discovered['s_'+s.id] ? '' : 'opacity-45'}"><span class="font-bold">${m.discovered['s_'+s.id] ? s.name : '???'}</span><span class="font-pixel text-[9px] text-[#b45309]">${m.discovered['s_'+s.id] ? s.type : 'Locked'}</span></div>`).join('');
+  const rivalItems = allRivals.map(r => `<div class="hud-pill rounded-xl p-2 flex justify-between items-center ${m.discovered['e_'+r.id] ? '' : 'opacity-45'}"><span class="font-bold">${m.discovered['e_'+r.id] ? r.name : '???'}</span><span class="text-[10px] text-[#6b647d]">${m.discovered['e_'+r.id] ? r.sub : 'Locked'}</span></div>`).join('');
+  document.getElementById('grimoireGrid').innerHTML = `<div class="font-pixel text-[10px] text-[#b45309] mb-1">SPELLS</div>${spellItems}<div class="font-pixel text-[10px] text-[#b45309] mt-3 mb-1">RIVALS</div>${rivalItems}`;
+  document.getElementById('grimoireModal').classList.remove('hidden');
+}
+function resetSaveData() {
+  const btn = document.getElementById('resetSaveBtn');
+  if (!resetArmed) { resetArmed = true; btn.textContent = 'Tap Again to Wipe'; return; }
+  localStorage.removeItem('ac_meta_v6'); resetArmed = false; openGrimoire(); renderTitle();
+}
+function openTrophies() {
+  const m = loadMeta();
+  document.getElementById('trophyList').innerHTML = ACHIEVEMENTS.map(a => {
+    const done = !!m.achDone[a.id], claimed = !!m.achClaimed[a.id];
+    const btn = done && !claimed ? `<button type="button" onclick="claimAch('${a.id}')" class="btn-3d btn-gold px-2.5 py-1 rounded-lg font-pixel text-[9px] font-bold">Claim</button>` : `<span class="font-pixel text-[9px] ${claimed ? 'text-emerald-700' : 'text-[#6b647d]'}">${claimed ? 'Done' : 'Locked'}</span>`;
+    return `<div class="hud-pill rounded-xl p-2.5 flex items-center justify-between gap-2"><div><div class="font-pixel text-xs font-bold text-[#161326]">${a.name}</div><div class="text-[11px] text-[#6b647d]">${a.desc}</div></div>${btn}</div>`;
+  }).join('');
+  document.getElementById('trophyModal').classList.remove('hidden');
+}
+function claimAch(id) { const m = loadMeta(); m.achClaimed[id] = true; saveMeta(m); sfx(720, 0.14, 'triangle', 0.06); openTrophies(); renderTitle(); }
+function toggleDifficulty() { hardMode = !hardMode; renderTitle(); }
+function openHelp() { document.getElementById('helpModal').classList.remove('hidden'); }
+function openChangelog() { document.getElementById('changelogModal').classList.remove('hidden'); }
+function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function startRun(mode) {
+  clearTimers(); rewardLock = false; pickLock = false; startBgmLoop(); playMagicChime([440, 554.37, 659.25]);
+  const isDaily = mode === 'daily', isEndless = mode === 'endless';
+  if (isEndless && !isEndlessUnlocked(loadMeta())) {
+    document.getElementById('titleScreen').classList.remove('hidden');
+    const bar = document.getElementById('bestEndlessBar');
+    if (bar) bar.textContent = 'COMPLETE ALL 7 SCHOOL YEARS (Y1–Y7) TO UNLOCK ENDLESS MODE';
+    sfx(260, 0.1, 'sawtooth', 0.04);
+    return;
+  }
+  rng = isDaily ? makeRng(todayKey()) : Math.random;
+  const dDeck = isDaily ? DAILY_DECKS[todayKey() % DAILY_DECKS.length] : null;
+  const basePool = [...DUNGEON_1, ...DUNGEON_2, ...DUNGEON_3];
+  const yearObj = SCHOOL_YEARS.find(y => y.key === mode) || null;
+  const unlockedYrCheck = getUnlockedYearNum(loadMeta());
+  if (yearObj && yearObj.num > unlockedYrCheck) {
+    setBanner(`Complete Year ${yearObj.num - 1} first to unlock ${yearObj.name}!`);
+    return;
+  }
+  const ladder = isDaily
+    ? [DUNGEON_1[2], DUNGEON_2[3], DUNGEON_3[4]]
+    : (isEndless
+      ? basePool
+      : (yearObj
+        ? yearObj.rivals
+        : (mode === 'dungeon3' ? DUNGEON_3 : (mode === 'dungeon2' ? DUNGEON_2 : DUNGEON_1))));
+  const evoTierStart = getHouseEvoTier(loadMeta());
+  const evoList = HOUSE_EVO_SPELLS[selectedHouse.id] || [selectedHouse.bonus];
+  const evoBonusCards = evoList.slice(0, evoTierStart);
+  const starter = isDaily
+    ? dDeck.cards
+    : ['flick_strike','flick_strike','flick_strike','aegis_bubble','aegis_bubble','cinder_puff','focus_sip', ...evoBonusCards];
+  starter.forEach(id => discover('s_' + id));
+  const meta = loadMeta(), chestBonus = meta.lastChest === String(todayKey()) ? 5 : 0;
+  const maxHp = (isDaily ? dDeck.hp : selectedHouse.hp) + chestBonus;
+  state = {
+    phase:'player_turn', mode, yearObj, evoTier:evoTierStart, dDeck, ladder, round:0, turns:0, duelTurn:0,
+    house:selectedHouse, maxHp, hp:maxHp, maxFocus:3, focus:3, ward:0, weak:0, vuln:0, thorns:0,
+    curio:null, sigils: shuffle(SIGILS.filter(s => (meta.bestEndlessScore || 0) >= s.reqScore)).slice(0, 2), score:0, mult:1.0, peakMult:1.0, endlessCycle:0, firstAtkUsed:false, chain:0, enraged:false, potions:[POTIONS[Math.floor(rng() * POTIONS.length)]],
+    masterDeck: starter.map(id => cloneSpellObj(SPELLS[id])), draw:[], hand:[], discard:[],
+    enemy:null, enemyHp:0, enemyMaxHp:0, enemyWard:0, enemyWeak:0, enemyVuln:0, enemyThorns:0, enemyMove:null
+  };
+  closeModal('endModal'); document.getElementById('homeHud').classList.add('hidden'); document.getElementById('achToast').classList.add('hidden'); document.getElementById('titleScreen').classList.add('hidden'); document.getElementById('combatScreen').classList.remove('hidden'); startDuel();
+}
+function startDuel() {
+  clearTimers(); rewardLock = false; pickLock = false;
+  let tpl = state.ladder[state.round];
+  if (!tpl) {
+    if (state.mode === 'endless') {
+      state.endlessCycle = (state.endlessCycle || 0) + 1;
+      state.round = 0;
+      tpl = state.ladder[0];
+    } else {
+      finishRun(true);
+      return;
+    }
+  }
+  const CURFEW_RULES = [
+    { id:'standard', label:'Lights Out', desc:'Standard curfew rules.' },
+    { id:'iron_ward', label:'Iron Wards', desc:'Rivals start with +8 extra Ward.' },
+    { id:'short_fuse', label:'Short Fuse', desc:'Clock-Scalers gain +1 extra dmg/turn.' },
+    { id:'no_refill', label:'Dry Flasks', desc:'No automatic potion refills between duels.' }
+  ];
+  state.curfewRule = state.mode === 'endless' ? CURFEW_RULES[(state.endlessCycle || 0) % CURFEW_RULES.length] : null;
+  const yrMult = state.yearObj ? state.yearObj.hpMult : 1;
+  const scale = (state.mode === 'endless' ? (1 + (state.endlessCycle * 0.35) + (state.round * 0.06)) : 1) * yrMult;
+  const hardMult = hardMode ? 1.2 : 1.0;
+  const scaledHp = Math.round(tpl.hp * scale * hardMult);
+  discover('e_' + tpl.id);
+  state.enemy = tpl; state.enemyMaxHp = scaledHp; state.enemyHp = scaledHp;
+  state.enemyScale = scale;
+  const archPool = state.mode === 'endless' ? ARCHETYPES : [ARCHETYPES[0], ARCHETYPES[1], ARCHETYPES[2], ARCHETYPES[3]];
+  state.archetype = archPool[(state.round + (state.endlessCycle || 0) * 2) % archPool.length];
+  state.cleanedHex = false;
+  state.enemyWard = (state.archetype.id === 'ward_sponge' ? 10 : 0) + (hardMode ? 5 : 0) + (state.curfewRule && state.curfewRule.id === 'iron_ward' ? 8 : 0);
+  const evoT = state.evoTier || 1;
+  state.enemyWeak = 0; state.enemyVuln = (state.house.id === 'serpent' && evoT >= 4) ? 1 : 0;
+  state.enemyThorns = (state.mode === 'endless' && tpl.boss ? 2 : 0) + (hardMode && tpl.boss ? 2 : 0);
+  state.ward = 0; state.weak = 0; state.vuln = 0; state.thorns = 0;
+  state.duelTurn = 0; state.firstAtkUsed = false; state.enraged = false; state.mult = state.curfewGamble ? 1.8 : 1.0;
+  state.draw = shuffle(state.masterDeck); state.hand = []; state.discard = [];
+  pickEnemyMove(); beginPlayerTurn();
+  const b = tpl.intro ? { intro: tpl.intro } : RIVAL_BANTER[tpl.id];
+  if (tpl.boss) { flashBossScreen(); playMagicChime([220, 261.63, 196, 146.83]); }
+  if (b && state.duelTurn === 1) setBanner(`${tpl.yearBoss ? '★ BOSS • ' : ''}${tpl.name}: ${b.intro}${state.curfewGamble ? ' [MIDNIGHT DARE ACTIVE!]' : ''}`);
+}
+function pickEnemyMove() { state.enemyMove = state.enemy.moves[Math.floor(rng() * state.enemy.moves.length)]; }
+function drawCards(n) { for (let i = 0; i < n; i++) { if (state.draw.length === 0) { if (state.discard.length === 0) break; state.draw = shuffle(state.discard); state.discard = []; } state.hand.push(state.draw.pop()); } }
+function beginPlayerTurn() {
+  state.phase = 'player_turn'; state.turns++; state.duelTurn++; state.chain = 0; state.chainTypes = []; state.chainList = []; state.castWardThisTurn = false;
+  state.focus = state.maxFocus + (state.duelTurn === 1 && state.curfewGamble ? 1 : 0);
+  const evoT2 = state.evoTier || 1;
+  const hId = state.house && state.house.id;
+  const pWard = (state.duelTurn === 1 && evoT2 >= 3) ? (hId === 'lion' ? 3 : (hId === 'badger' ? 4 : 0)) : 0;
+  const pFocus = (state.duelTurn === 1 && evoT2 >= 3 && hId === 'raven') ? 1 : 0;
+  state.focus += pFocus;
+  const ksTurn = getDormKeepsake(loadMeta());
+  state.ward = (state.duelTurn === 1 && state.curio && state.curio.id === 'watch' ? 2 : 0) + pWard;
+  state.hand = []; drawCards(5 + (state.duelTurn === 1 && state.curio && state.curio.id === 'hourglass' ? 1 : 0)); sfx(460, 0.05, 'triangle', 0.025, 690);
+  setBanner(state.dDeck ? `Daily Deck: ${state.dDeck.name} • Chain 3 for Overcast!` : `Your turn — Chain 3 spells for Overcast (+3 Spark)!`);
+  renderCombat();
+}
+function usePotion(idx) {
+  if (!state || state.phase !== 'player_turn') return;
+  const p = state.potions[idx]; if (!p) return; state.potions.splice(idx, 1);
+  if (p.focus) { state.focus += p.focus; floatText('playerBox', `+${p.focus} Focus`, '#facc15'); }
+  if (p.heal) { const h = Math.min(state.maxHp - state.hp, p.heal); state.hp += h; floatText('playerBox', `+${h} HP`, '#4ade80'); }
+  if (p.ward) { state.ward += p.ward; floatText('playerBox', `+${p.ward} Ward`, '#38bdf8'); pulseVfx('playerBox','vfx-ward'); }
+  if (p.stripThorns && state.enemyThorns > 0) { state.enemyThorns = Math.max(0, state.enemyThorns - 1); floatText('enemyBox', 'Thorns -1', '#fde047'); }
+  sfx(580, 0.12, 'sine', 0.06); setBanner(`Drank ${p.name}!`); renderCombat();
+}
+function floatText(boxId, text, color) { const box = document.getElementById(boxId); if (!box) return; const el = document.createElement('div'); el.className = 'float-num text-sm'; el.style.color = color; el.textContent = text; box.appendChild(el); setTimeout(() => el.remove(), 850); }
+function checkEnrage() { if (state.enemy.boss && !state.enraged && state.enemyHp > 0 && state.enemyHp <= state.enemyMaxHp * 0.5) { state.enraged = true; flashBossScreen(); pulseVfx('enemyBox','vfx-heavy'); floatText('enemyBox', 'PHASE 2: ENRAGED! +3 DMG', '#ef4444'); sfx(120, 0.28, 'sawtooth', 0.08); } }
+function dealDamageToEnemy(raw) {
+  spawnBolt('#fde047');
+  let dmg = Number(raw) || 0;
+  if (state.curio && state.curio.id === 'brooch' && !state.firstAtkUsed) { dmg += 2; state.firstAtkUsed = true; }
+  if (state.weak > 0) dmg = Math.floor(dmg * 0.75); if (state.enemyVuln > 0) dmg = Math.floor(dmg * 1.5) + 1;
+  const blocked = Math.min(state.enemyWard, dmg); state.enemyWard -= blocked;
+  const hpDmg = Math.max(0, dmg - blocked); state.enemyHp = Math.max(0, state.enemyHp - hpDmg);
+  pulseVfx('enemyBox', hpDmg >= 10 ? 'vfx-heavy' : 'vfx-attack'); floatText('enemyBox', hpDmg > 0 ? `-${hpDmg}` : 'Blocked', hpDmg > 0 ? '#f87171' : '#38bdf8');
+  const jitter = 0.92 + Math.random() * 0.16; sfx((hpDmg > 0 ? 210 : 440) * jitter, 0.11, 'sawtooth', 0.05);
+  if (state.enemyThorns > 0 && hpDmg > 0 && state.enemyHp > 0) dealDamageToPlayer(state.enemyThorns, true);
+  checkEnrage();
+}
+function dealDamageToPlayer(raw, ignoreEnrage=false) {
+  let dmg = Number(raw) || 0;
+  if (!ignoreEnrage && state.mode === 'endless' && state.enemyScale) dmg = Math.min(Math.round(state.maxHp * 0.72), Math.round(dmg * (0.85 + state.enemyScale * 0.25)));
+  if (!ignoreEnrage && state.enraged) dmg += 3;
+  if (!ignoreEnrage && state.enemyWeak > 0) dmg = Math.floor(dmg * 0.75);
+  if (state.vuln > 0) dmg = Math.floor(dmg * 1.5);
+  const blocked = Math.min(state.ward, dmg); state.ward -= blocked;
+  const hpDmg = Math.max(0, dmg - blocked); state.hp = Math.max(0, state.hp - hpDmg);
+  pulseVfx('playerBox', 'shake'); floatText('playerBox', hpDmg > 0 ? `-${hpDmg}` : 'Blocked', hpDmg > 0 ? '#f87171' : '#38bdf8');
+  sfx(hpDmg > 0 ? 145 : 380, 0.13, 'square', 0.05);
+  if (state.thorns > 0 && hpDmg > 0 && !ignoreEnrage) { state.enemyHp = Math.max(0, state.enemyHp - state.thorns); floatText('enemyBox', `-${state.thorns} Thorns`, '#4ade80'); }
+}
+function forceOpenRewardFallback() {
+  if (rewardLock) return;
+  rewardLock = true;
+  try {
+    if (!state) { rewardLock = false; return; }
+    if (state.mode !== 'endless' && state.round + 1 >= state.ladder.length) { finishRun(true); return; }
+    const badgerBonus = (state.evoTier || 1) >= 4 && state.house.id === 'badger' ? 3 : 0;
+    state.hp = Math.min(state.maxHp, state.hp + 4 + badgerBonus);
+    const skipRefill = state.curfewRule && state.curfewRule.id === 'no_refill';
+    if (!skipRefill && state.potions.length < 2 && POTIONS.length) {
+      const heldIds = new Set(state.potions.map(p => p.id));
+      const pool = POTIONS.filter(p => !heldIds.has(p.id));
+      const pickPool = pool.length ? pool : POTIONS;
+      state.potions.push(pickPool[Math.floor(rng() * pickPool.length)] || POTIONS[0]);
+    }
+    document.getElementById('rewardHpText').textContent = `${state.hp}/${state.maxHp}`;
+    const choices = shuffle(DRAFT_POOL).slice(0, 3).map(id => SPELLS[id]).filter(Boolean);
+    document.getElementById('rewardCards').innerHTML = choices.map(c => `<button type="button" onclick="pickReward('${c.id}')" class="spell-card type-${c.type} p-3 text-left flex flex-col gap-1"><div class="flex justify-between items-center gap-1"><span class="font-pixel text-[9px] uppercase text-[#6b647d]">${c.type} • ${getSynergyTag(c)}</span><span class="cost-gem w-5 h-5 rounded-full inline-flex items-center justify-center font-pixel text-[10px] font-bold">${c.cost}</span></div><div class="font-pixel text-xs font-bold text-[#161326]">${c.name}</div><div class="text-[11px] font-semibold text-[#4b4559]">${c.desc}</div></button>`).join('');
+    const termTag = document.getElementById('rewardTermTag');
+    if (termTag) {
+      const termNames = ['Charms & Sparks','Alchemy Lab','Dormitory Patrol','Spellcraft','Incantations','Warding','Final Exam'];
+      const idx = state.yearObj ? Math.min(6, Math.max(0, state.yearObj.num - 1)) : (state.round % 7);
+      termTag.textContent = `${termNames[idx]} • DUEL WON!`;
+    }
+    document.getElementById('rewardModal').classList.remove('hidden'); pickLock = false;
+  } catch (err) {
+    setBanner('Reward error: ' + (err && err.message ? err.message : err));
+  }
+}
+function playCard(idx) {
+  if (!state || state.phase !== 'player_turn') return;
+  const card = state.hand[idx]; if (!card || card.cost > state.focus) return;
+  state.focus -= card.cost; state.hand.splice(idx, 1); if (!card.banish) state.discard.push(card); else floatText('playerBox', 'BANISHED', '#f5d0fe');
+  if (card.dmgSelf) { state.hp = Math.max(1, state.hp - card.dmgSelf); floatText('playerBox', `-${card.dmgSelf}`, '#f87171'); }
+  if (card.ward) { state.castWardThisTurn = true; state.ward += card.ward; floatText('playerBox', `+${card.ward} Ward`, '#38bdf8'); pulseVfx('playerBox','vfx-ward'); sfx(520, 0.09, 'sine'); }
+  if (card.heal) { const h = Math.min(state.maxHp - state.hp, card.heal); state.hp += h; floatText('playerBox', `+${h} HP`, '#4ade80'); }
+  if (card.thorns) { state.thorns += card.thorns; floatText('playerBox', `+${card.thorns} Thorns`, '#4ade80'); }
+  if (card.focus) { state.focus += card.focus; floatText('playerBox', `+${card.focus} Focus`, '#facc15'); }
+  if (card.draw) drawCards(card.draw);
+  if (card.wardDmg && state.enemyHp > 0) dealDamageToEnemy(state.ward);
+  if (card.dmg) {
+    let calcDmg = card.dmg;
+    if (card.wardCombo && state.castWardThisTurn) { calcDmg *= 2; floatText('playerBox', 'WARD COMBO 2x!', '#38bdf8'); }
+    if (card.hexCombo && (state.enemyWeak > 0 || state.enemyVuln > 0)) { calcDmg += card.hexCombo; floatText('enemyBox', `HEX BURST +${card.hexCombo}!`, '#c084fc'); }
+    const hadWard = state.enemyWard > 0;
+    for (let i = 0; i < (card.hits || 1); i++) { if (state.enemyHp > 0) dealDamageToEnemy(calcDmg); }
+    if (card.siphon && ((hadWard && state.enemyWard === 0) || state.enemyHp <= 0)) {
+      state.focus += 1; drawCards(1); floatText('playerBox', 'SIPHON +1F & DRAW!', '#fde047');
+    }
+  }
+  if (card.weak) {
+    state.enemyWeak += card.weak;
+    if ((state.evoTier || 1) >= 3 && state.house.id === 'serpent' && state.enemyHp > 0) dealDamageToEnemy(2);
+    floatText('enemyBox', `+${card.weak} Weak`, '#c084fc'); pulseVfx('enemyBox','vfx-hex');
+  }
+  if (card.vuln) { state.enemyVuln += card.vuln; floatText('enemyBox', `+${card.vuln} Vuln`, '#fb923c'); pulseVfx('enemyBox','vfx-hex'); }
+  const sigs = state.sigils || [];
+  let gainMult = 0, gainChips = (card.dmg || 0) * 10;
+  if (card.ward && sigs.some(s => s.id === 'ward_chips')) gainChips += 10;
+  if ((card.weak || card.vuln) && sigs.some(s => s.id === 'hex_surge')) gainMult += 0.5;
+  if (sigs.some(s => s.id === 'spark_mult')) gainMult += 0.15;
+  if (sigs.some(s => s.id === 'curfew_eye') && state.mode === 'endless') gainMult += 0.25;
+  state.mult = Number(Math.min(4.5, state.mult + gainMult).toFixed(2));
+  if (state.mult > (state.peakMult || 1)) state.peakMult = state.mult;
+  const addedScore = Math.round(gainChips * state.mult);
+  state.score += addedScore;
+  if (addedScore >= 20) { floatText('playerBox', `+${addedScore} (${state.mult.toFixed(1)}x)`, '#fde047'); spawnSparkles(0.55, 0.42, 4); }
+  state.chain++;
+  state.chainTypes = state.chainTypes || [];
+  state.chainList = state.chainList || [];
+  state.chainList.push(card.type);
+  if (!state.chainTypes.includes(card.type)) state.chainTypes.push(card.type);
+  let msg = `You cast ${card.name}!`;
+  if (state.chain === 3 && state.archetype && state.archetype.id === 'chain_tax' && state.enemyHp > 0) {
+    dealDamageToPlayer(2, true);
+    msg += ' (Chain-Taxer -2!)';
+  }
+  if (state.chain === 3 && state.enemyHp > 0) {
+    const triSchool = state.chainTypes.length >= 3;
+    const pureBarrage = state.chainList.filter(t => t === 'attack').length === 3;
+    const ironBastion = state.chainList.filter(t => t === 'ward').length >= 2;
+    state.chain = 0; state.chainTypes = []; state.chainList = [];
+    const hasCrown = sigs.some(s => s.id === 'over_boom');
+    const hasFang = sigs.some(s => s.id === 'vault_fang');
+    let boomDmg = (hasFang ? 10 : (hasCrown ? 6 : 3)) + (triSchool ? 5 : 0) + (pureBarrage ? 4 : 0);
+    let recipeLabel = 'OVERCAST';
+    if (triSchool) { state.focus += 1; recipeLabel = 'TRI-SCHOOL OVERCAST (+1F)'; floatText('playerBox', 'TRI-SCHOOL! +1 FOC', '#fde047'); }
+    else if (pureBarrage) { state.enemyVuln += 1; recipeLabel = 'BARRAGE OVERCAST (+1 VULN)'; floatText('enemyBox', 'BARRAGE! +1 VULN', '#fb923c'); }
+    else if (ironBastion) { state.ward += 6; state.thorns += 1; recipeLabel = 'BASTION OVERCAST (+6W/+1T)'; floatText('playerBox', 'BASTION! +6W +1T', '#38bdf8'); }
+    if (hasFang) state.mult = Number(Math.min(4.5, state.mult + 1.0).toFixed(2));
+    else if (hasCrown) state.mult = Number(Math.min(4.5, state.mult + 0.7).toFixed(2));
+    if (state.mult > (state.peakMult || 1)) state.peakMult = state.mult;
+    state.score += Math.round(boomDmg * 15 * state.mult);
+    dealDamageToEnemy(boomDmg);
+    if ((state.evoTier || 1) >= 4 && state.house.id === 'raven') state.focus += 1;
+    msg = `${recipeLabel}! +${boomDmg} Spark (${state.mult.toFixed(1)}x)!`;
+    playMagicChime([587.33, 783.99, 987.77, 1174.66]);
+    spawnSparkles(0.75, 0.32, 9);
+    const aura = document.createElement('div'); aura.className = 'overcast-aura'; document.body.appendChild(aura); setTimeout(() => aura.remove(), 680);
+  }
+  setBanner(msg); renderCombat();
+  if (state.enemyHp <= 0) {
+    state.phase = 'reward';
+    later(() => { try { onDuelWin(); } catch { forceOpenRewardFallback(); } }, 260);
+  }
+}
+function endPlayerTurn() {
+  if (!state) return;
+  if (state.enemyHp <= 0 || state.phase === 'reward') { forceOpenRewardFallback(); return; }
+  if (state.phase !== 'player_turn') return;
+  state.phase = 'enemy_resolving'; state.discard.push(...state.hand); state.hand = [];
+  if (state.weak > 0) state.weak--; if (state.vuln > 0) state.vuln--;
+  setBanner(`${state.enemy.name} prepares to cast...`); renderCombat();
+  later(() => {
+    const m = state.enemyMove, dmgShow = m.dmg ? (m.dmg + (state.enraged ? 3 : 0)) : 0;
+    const parts = [dmgShow ? `${dmgShow} dmg` : '', m.ward ? `+${m.ward} Ward` : '', m.heal ? `+${m.heal} HP` : '', m.weak ? `${m.weak} Weak` : '', m.vuln ? `${m.vuln} Vuln` : '', m.thorns ? `+${m.thorns} Thorns` : ''].filter(Boolean).join(', ');
+    setBanner(`${state.enemy.name} casts ${m.name} (${parts})!`); state.enemyWard = 0;
+    later(() => {
+      if (m.ward) { state.enemyWard += m.ward; floatText('enemyBox', `+${m.ward} Ward`, '#38bdf8'); }
+      if (m.heal) {
+        const h = Math.min(state.enemyMaxHp - state.enemyHp, m.heal);
+        state.enemyHp += h;
+        floatText('enemyBox', `+${h} HP`, '#4ade80');
+        if (state.enemy && state.enemy.id === 'yb7') { state.enemyThorns += 1; floatText('enemyBox', '+1 Thorns', '#f87171'); }
+      }
+      if (m.thorns) { state.enemyThorns += m.thorns; floatText('enemyBox', `+${m.thorns} Thorns`, '#4ade80'); }
+      const ruleBoost = (state.curfewRule && state.curfewRule.id === 'short_fuse' && state.duelTurn >= 3) ? (state.duelTurn - 2) : 0;
+      const clockBonus = ((state.archetype && state.archetype.id === 'clock_scaler' && state.duelTurn >= 3) ? (state.duelTurn - 2) * 2 : 0) + ruleBoost;
+      const hardBonus = (hardMode ? 2 : 0) + (state.yearObj ? state.yearObj.dmgAdd : 0);
+      if (state.archetype && state.archetype.id === 'hex_cleaner' && !state.cleanedHex && state.duelTurn >= 2 && (state.enemyWeak > 0 || state.enemyVuln > 0)) {
+        state.cleanedHex = true; state.enemyWeak = 0; state.enemyVuln = 0; floatText('enemyBox', 'PURGED!', '#c084fc');
+      }
+      let bossSigBonus = 0;
+      if (state.enemy && state.enemy.id === 'yb4' && state.ward === 0) { bossSigBonus += 3; floatText('enemyBox', 'CUP TAX +3', '#fbbf24'); }
+      if (state.enemy && state.enemy.id === 'yb7' && state.duelTurn % 3 === 0) { bossSigBonus += 4; floatText('enemyBox', 'CHIME +4', '#fde047'); }
+      if (m.dmg) dealDamageToPlayer(m.dmg + clockBonus + hardBonus + bossSigBonus);
+      if (m.weak) { state.weak += m.weak; floatText('playerBox', `+${m.weak} Weak`, '#c084fc'); }
+      if (m.vuln) { state.vuln += m.vuln; floatText('playerBox', `+${m.vuln} Vuln`, '#fb923c'); }
+      if (state.enemyWeak > 0) state.enemyWeak--; if (state.enemyVuln > 0) state.enemyVuln--;
+      renderCombat();
+      if (state.hp <= 0) later(() => finishRun(false), 520);
+      else later(() => { pickEnemyMove(); beginPlayerTurn(); }, 620);
+    }, 580);
+  }, 340);
+}
+function onDuelWin() {
+  try { sfx(660, 0.14, 'triangle', 0.07); } catch {}
+  try { unlockAch('first_win'); const ksW = getDormKeepsake(loadMeta()); if (ksW && ksW.score) state.score = (state.score || 0) + ksW.score; if (state.curfewGamble) { state.score = (state.score || 0) + 150; state.curfewGamble = false; } } catch {}
+  try { const ko = state.enemy.ko || (RIVAL_BANTER[state.enemy.id] || {}).ko; if (ko) setBanner(`${state.enemy.name}: ${ko}`); } catch {}
+  forceOpenRewardFallback();
+}
+function afterReward() {
+  try { closeModal('rewardModal'); } catch {}
+  try {
+    if (state.round === 1 && !state.curio) {
+      const picks = shuffle(CURIOS).slice(0, 3).filter(Boolean);
+      document.getElementById('curioChoices').innerHTML = picks.map(c => `<button type="button" onclick="pickCurio('${c.id}')" class="hud-pill w-full rounded-2xl p-3 text-left flex flex-col gap-0.5"><div class="font-pixel text-xs font-bold text-[#b45309]">${c.name}</div><div class="text-[11px] font-semibold text-[#4b4559]">${c.desc}</div></button>`).join('');
+      document.getElementById('curioModal').classList.remove('hidden');
+      return;
+    }
+  } catch (err) {
+    setBanner('Curio skip: ' + err.message);
+  }
+  if (state.mode !== 'daily' && (state.round === 0 || state.round === 2 || (state.mode === 'endless' && state.round % 2 === 0))) { openForgeModal(); return; }
+  proceedToNextDuel();
+}
+function pickReward(id) { if (pickLock) return; pickLock = true; rewardLock = false; try { discover('s_' + id); } catch {} if (SPELLS[id]) state.masterDeck.push(cloneSpellObj(SPELLS[id])); afterReward(); }
+function skipRewardHeal() { if (pickLock) return; pickLock = true; rewardLock = false; state.hp = Math.min(state.maxHp, state.hp + 15); afterReward(); }
+function pickCurio(id) { state.curio = CURIOS.find(c => c.id === id) || null; if (state.curio) { try { discover('c_' + id); } catch {} if (state.curio.id === 'vial') { state.maxHp += 4; state.hp = Math.min(state.maxHp, state.hp + 4); } } if (state.sigils && state.sigils.length < 3) { const rem = SIGILS.filter(s => !state.sigils.some(x => x.id === s.id)); if (rem.length) state.sigils.push(rem[Math.floor(rng() * rem.length)]); } try { closeModal('curioModal'); } catch {}
+  const meta = loadMeta();
+  const avail = SIGILS.filter(s => (meta.bestEndlessScore || 0) >= s.reqScore && !(state.sigils || []).some(x => x.id === s.id));
+  if (avail.length >= 2) {
+    const picks = shuffle(avail).slice(0, 2);
+    document.getElementById('sigilChoices').innerHTML = picks.map(s => `<button type="button" onclick="pickSigilDraft('${s.id}')" class="hud-pill w-full rounded-2xl p-3 text-left flex flex-col gap-0.5"><div class="font-pixel text-xs font-bold text-purple-900">${s.name}</div><div class="text-[11px] font-semibold text-[#4b4559]">${s.desc}</div></button>`).join('');
+    document.getElementById('sigilModal').classList.remove('hidden');
+    return;
+  }
+  proceedToNextDuel();
+}
+function pickSigilDraft(id) {
+  const s = SIGILS.find(x => x.id === id);
+  if (s && state.sigils) state.sigils.push(s);
+  try { closeModal('sigilModal'); } catch {}
+  if (state.masterDeck.length > 7) {
+    const trimCounts = {};
+    state.masterDeck.forEach(c => { trimCounts[c.id] = (trimCounts[c.id] || 0) + 1; });
+    document.getElementById('trimGrid').innerHTML = state.masterDeck.map((c, i) => `<button type="button" onclick="trimSpell(${i})" class="spell-card type-${c.type} p-2 text-left flex flex-col gap-0.5"><div class="flex justify-between font-pixel text-[8px]"><span class="uppercase text-[#6b647d]">${c.type} • ×${trimCounts[c.id]}</span><span class="text-rose-700">CUT</span></div><div class="font-pixel text-[10px] font-bold text-[#161326] truncate">${c.name}</div><div class="text-[9px] text-[#4b4559] truncate">${c.desc}</div></button>`).join('');
+    document.getElementById('trimModal').classList.remove('hidden');
+    return;
+  }
+  proceedToNextDuel();
+}
+function trimSpell(idx) {
+  if (state && state.masterDeck.length > 5) state.masterDeck.splice(idx, 1);
+  try { closeModal('trimModal'); } catch {}
+  proceedToNextDuel();
+}
+function skipTrim() {
+  try { closeModal('trimModal'); } catch {}
+  proceedToNextDuel();
+}
+function finishRun(won) {
+  clearTimers(); state.phase = 'end'; const isDaily = state.mode === 'daily';
+  document.getElementById('endPortrait').innerHTML = won ? renderCustomWizard(state.house, 52, true) : pixelRival(state.enemy.kind, state.enemy.color, 52, state.enemy.id);
+  const par = isDaily ? 10 : 18, grade = !won ? 'F' : (state.turns <= par ? 'S' : (state.turns <= par + 6 ? 'A' : 'B'));
+  const trail = Array.from({length: state.ladder.length}, (_, i) => won ? (i === state.ladder.length - 1 ? '🏆' : '⚔️') : (i < state.round ? '⚔️' : (i === state.round ? '💀' : '⬜'))).join('');
+  const nearMiss = !won && state.enemy && state.enemyHp <= Math.max(8, Math.round(state.enemyMaxHp * 0.2));
+  document.getElementById('endTitle').textContent = won ? `Victory! (Rank ${grade})` : (nearMiss ? 'SO CLOSE! Run It Back?' : 'Defeated!');
+  const isEndless = state.mode === 'endless';
+  const totalDuels = (state.endlessCycle || 0) * state.ladder.length + state.round + (won ? 0 : 1);
+  const modeLabel = isEndless ? `Endless Duel ${totalDuels}` : (state.yearObj ? `${state.yearObj.name} (${state.enemy ? state.enemy.name : 'Round ' + (state.round+1)})` : (state.mode === 'dungeon3' ? 'LVL 3 Vault' : (state.mode === 'dungeon2' ? 'LVL 2 Greenhouse' : (isDaily ? `Daily: ${state.dDeck.name}` : 'LVL 1 Dueling Club'))));
+  const merit = Math.max(5, Math.round((state.score || 0) / 40));
+  document.getElementById('endDesc').textContent = won ? `Cleared ${modeLabel} in ${state.turns} turns • +${merit} House Merit • Score ${state.score} • ${state.hp}/${state.maxHp} HP left.` : `Fell on ${modeLabel} • Score ${state.score} • Peak ${Number(state.peakMult || 1).toFixed(1)}x.`;
+  const trailEl = document.getElementById('dailyTrail'); trailEl.textContent = isEndless ? `∞ D${totalDuels} • ${state.score} PTS` : trail; trailEl.classList.remove('hidden');
+  const meta = loadMeta(); meta.clears[state.house.id] = meta.clears[state.house.id] || {};
+  if (isEndless) {
+    if (state.score > (meta.bestEndlessScore || 0)) meta.bestEndlessScore = state.score;
+    if (totalDuels > (meta.bestEndlessDuel || 0)) meta.bestEndlessDuel = totalDuels;
+    if ((state.peakMult || 1) > (meta.peakMult || 1)) meta.peakMult = state.peakMult;
+    saveMeta(meta);
+  }
+  if (won) {
+    if (state.mode === 'dungeon1') { meta.clears[state.house.id].d1 = true; meta.achDone.clear_d1 = true; }
+    if (state.mode === 'dungeon2') { meta.clears[state.house.id].d2 = true; meta.achDone.clear_d2 = true; }
+    if (state.mode === 'dungeon3') { meta.clears[state.house.id].d3 = true; meta.achDone.clear_d3 = true; }
+    if (state.yearObj) {
+      meta.yearClears = meta.yearClears || {};
+      meta.yearClears[state.yearObj.key] = true;
+      if (state.yearObj.num >= 7) meta.achDone.clear_d3 = true;
+    }
+    if (hardMode) meta.achDone.hard_win = true;
+    if (isDaily) { meta.clears[state.house.id].daily = true; meta.achDone.daily_win = true; const tk = String(todayKey()); if (meta.lastDaily !== tk) { meta.streak = (meta.streak || 0) + 1; meta.lastDaily = tk; } }
+    saveMeta(meta);
+  }
+  const wizName = getWizardProfile().name || state.house.name;
+  recordLeaderboardEntry({
+    name: wizName,
+    house: state.house.name,
+    mode: isEndless ? 'Endless' : (isDaily ? 'Daily' : (state.yearObj ? state.yearObj.name : 'Term')),
+    score: state.score || 0,
+    duels: totalDuels,
+    grade,
+    isMate: false
+  });
+  const runCode = buildRunCode({ name: wizName, house: state.house.name, mode: isEndless ? 'Endless' : (isDaily ? 'Daily' : (state.yearObj ? state.yearObj.name : 'Y1-Y7')), score: state.score || 0, duels: totalDuels, grade });
+  if (isDaily || isEndless || won) {
+    const isPb = isEndless && state.score >= (meta.bestEndlessScore || 0) && state.score > 0;
+    const stamp = `${isPb ? 'NEW PB! ' : ''}ENDLESS D${totalDuels} • ${state.score} • ${Number(state.peakMult || 1).toFixed(1)}x • ${state.house.name.toUpperCase()}`;
+    document.getElementById('shareWrap').classList.remove('hidden'); document.getElementById('shareBtn').textContent = 'Share Result';
+    window._lastShare = isEndless
+      ? `After Curfew — ${stamp}
+Best: ${meta.bestEndlessScore || state.score} pts${state.curfewRule && state.endlessCycle > 0 ? ' • Rule: ' + state.curfewRule.label : ''}`
+      : (isDaily
+        ? `After Curfew Daily (${todayKey()})
+${trail} Rank ${grade}
+Deck: ${state.dDeck.name} • ${state.turns} turns • Score: ${state.score} • Streak: ${meta.streak || 0}
+Can you beat my run?`
+        : `After Curfew ${modeLabel} CLEARED!
+${wizName} (${state.house.name}) • Rank ${grade} • ${state.turns} turns • Score: ${state.score}
+Code: ${runCode}`);
+  } else document.getElementById('shareWrap').classList.add('hidden');
+  document.getElementById('endModal').classList.remove('hidden');
+}
+function quickRematch() { if (state) startRun(state.mode); }
+function copyShareText(text, btnId) {
+  const full = `${text}\n${window.location.href}`;
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(full).then(() => {
+      const b = document.getElementById(btnId);
+      if (b) b.textContent = 'Copied!';
+    }).catch(() => {});
+  }
+}
+function shareGame() {
+  const text = 'After Curfew — browser dueling roguelite';
+  const url = window.location.href;
+  if (navigator.share) {
+    navigator.share({ title: 'After Curfew', text, url }).catch(() => {});
+    return;
+  }
+  copyShareText(text, 'titleShareBtn');
+}
+function shareResult() {
+  const text = window._lastShare || 'Playing After Curfew!';
+  const url = window.location.href;
+  if (navigator.share) {
+    navigator.share({ title: 'After Curfew', text, url }).catch(() => {});
+    return;
+  }
+  copyShareText(text, 'shareBtn');
+}
+function copyShare() { shareResult(); }
+function backToTitle() { clearTimers(); closeModal('endModal'); document.getElementById('combatScreen').classList.add('hidden'); document.getElementById('homeHud').classList.remove('hidden'); document.getElementById('titleScreen').classList.remove('hidden'); renderTitle(); }
+function setBanner(t) { document.getElementById('combatBanner').textContent = t; }
+window.addEventListener('error', (ev) => {
+  try { setBanner(`ERR: ${ev.message} (line ${ev.lineno})`); } catch {}
+});
+function statusPills(w, v, t) {
+  let s = '';
+  if (w > 0) s += `<button type="button" onclick="showKeywordTip('weak')" class="text-[9px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-900 border border-[#161326] font-extrabold">Weak ${w}</button>`;
+  if (v > 0) s += `<button type="button" onclick="showKeywordTip('vuln')" class="text-[9px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-900 border border-[#161326] font-extrabold">Vuln ${v}</button>`;
+  if (t > 0) s += `<button type="button" onclick="showKeywordTip('thorns')" class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-[#161326] font-extrabold">Thorns ${t}</button>`;
+  return s;
+}
+function renderCombat() {
+  if (!state) return;
+  const endlessDuelNum = (state.endlessCycle || 0) * state.ladder.length + state.round + 1; const label = state.mode === 'endless' ? `Endless Duel ${endlessDuelNum}` : (state.yearObj ? `${state.yearObj.name} • ${state.yearObj.sub}` : (state.mode === 'dungeon3' ? 'LVL 3 Vault' : (state.mode === 'dungeon2' ? 'LVL 2 Greenhouse' : (state.mode === 'daily' ? 'Daily Gauntlet' : 'LVL 1 Dueling Club'))));
+  document.getElementById('subHeader').textContent = `${label} • Round ${state.round+1}/${state.ladder.length}${hardMode ? ' • HARD' : ''}`;
+  document.getElementById('deckCount').textContent = state.masterDeck.length;
+  const chips = [];
+  if (state.dDeck) chips.push(`<span class="px-2 py-0.5 rounded-full bg-purple-200 border-2 border-[#161326] text-purple-950 font-bold">${state.dDeck.name}</span>`);
+  if (state.curio) chips.push(`<span class="px-2 py-0.5 rounded-full bg-amber-200 border-2 border-[#161326] text-amber-950 font-bold">${state.curio.name}</span>`);
+  if (state.curfewRule && state.endlessCycle > 0) chips.push(`<button type="button" onclick="setBanner('${state.curfewRule.label}: ${state.curfewRule.desc}')" class="px-2 py-0.5 rounded-full bg-rose-200 border-2 border-[#161326] text-rose-950 font-bold">${state.curfewRule.label}</button>`);
+  document.getElementById('curioBar').innerHTML = chips.join('');
+  const slots = [0, 1].map(i => {
+    const p = state.potions[i];
+    if (p) {
+      return `<button type="button" onclick="usePotion(${i})" ${state.phase !== 'player_turn' ? 'disabled' : ''} class="hud-pill rounded-xl px-2 py-1 flex items-center gap-1 text-[10px] font-extrabold" title="${p.name} — ${p.short}"><span class="w-2.5 h-2.5 rounded-full border border-[#161326]" style="background:${p.color}"></span>${p.short}</button>`;
+    }
+    return `<span class="rounded-xl px-2 py-1 text-[9px] font-bold text-[#cbd5e1]/75 border border-dashed border-[#cbd5e1]/40 bg-black/20">Slot</span>`;
+  });
+  document.getElementById('potionBelt').innerHTML = `<span class="font-pixel text-[8px] text-[#ffd86b] mr-0.5">POTIONS</span>` + slots.join('');
+  const scEl = document.getElementById('scoreVal'); const prevSc = scEl.textContent; scEl.textContent = state.score || 0;
+  const hpEl = document.getElementById('hpPointsVal'); if (hpEl) hpEl.textContent = Math.floor((state.score || 0) / 25); if (prevSc !== String(state.score || 0)) { scEl.parentElement.classList.remove('score-pop'); void scEl.parentElement.offsetWidth; scEl.parentElement.classList.add('score-pop'); }
+  const mEl = document.getElementById('multVal');
+  const nextMult = `${(state.mult || 1).toFixed(1)}x`;
+  if (mEl.textContent !== nextMult) { mEl.classList.remove('mult-flare'); void mEl.offsetWidth; mEl.classList.add('mult-flare'); }
+  mEl.textContent = nextMult;
+  document.getElementById('sigilStrip').innerHTML = (state.sigils || []).map(s => `<button type="button" onclick="setBanner('${s.name}: ${s.desc}')" class="px-2 py-0.5 rounded-full bg-[#fff3c4] border-2 border-[#161326] font-pixel text-[8px] text-[#161326] font-bold">${s.name}</button>`).join('');
+  document.getElementById('playerBadge').textContent = state.phase === 'player_turn' ? 'Your Turn' : 'Defending';
+  document.getElementById('playerAvatar').innerHTML = renderCustomWizard(state.house, 54, true);
+  const customN = getWizardProfile().name;
+  document.getElementById('playerName').textContent = customN ? `${customN}` : state.house.name; document.getElementById('playerSub').textContent = state.house.title;
+  document.getElementById('playerHpText').textContent = `${state.hp}/${state.maxHp}`; document.getElementById('playerHpBar').style.width = `${Math.max(0,(state.hp/state.maxHp)*100)}%`;
+  document.getElementById('playerWardText').textContent = state.ward > 0 ? `Ward ${state.ward}` : ''; document.getElementById('playerStatus').innerHTML = statusPills(state.weak, state.vuln, state.thorns);
+  const eAv = document.getElementById('enemyAvatar');
+  eAv.innerHTML = pixelRival(state.enemy.kind, state.enemy.color, 54, state.enemy.id);
+  eAv.classList.toggle('enraged-frame', state.enraged);
+  eAv.classList.toggle('boss-frame', !!(state.enemy && state.enemy.boss && !state.enraged && state.enemy.id !== 'yb7'));
+  eAv.classList.toggle('final-boss-frame', !!(state.enemy && state.enemy.id === 'yb7' && !state.enraged));
+  document.getElementById('enemyName').textContent = state.enemy.name; document.getElementById('enemySub').textContent = state.enraged ? 'ENRAGED (+3 DMG)' : state.enemy.sub;
+  document.getElementById('enemyHpText').textContent = `${state.enemyHp}/${state.enemyMaxHp}`; document.getElementById('enemyHpBar').style.width = `${Math.max(0,(state.enemyHp/state.enemyMaxHp)*100)}%`;
+  document.getElementById('enemyWardText').textContent = state.enemyWard > 0 ? `Ward ${state.enemyWard}` : ''; document.getElementById('enemyStatus').innerHTML = statusPills(state.enemyWeak, state.enemyVuln, state.enemyThorns);
+  const archBadge = document.getElementById('enemyArchetypeBadge');
+  if (archBadge && state.archetype) archBadge.textContent = state.archetype.name;
+  const intentEl = document.getElementById('enemyIntent');
+  const teleNote = getBossTelegraphNote(state);
+  intentEl.classList.toggle('telegraph-alert', !!teleNote && state.phase === 'player_turn');
+  if (hardMode) intentEl.textContent = 'Hidden (???)';
+  else { const m = state.enemyMove, d = m.dmg ? m.dmg + (state.enraged ? 3 : 0) : 0; intentEl.textContent = d ? `${m.name} (${d})` : (m.ward ? `${m.name} (+${m.ward})` : m.name); }
+  document.getElementById('focusText').textContent = `${state.focus}/${state.maxFocus}`;
+  document.getElementById('focusDots').innerHTML = Array.from({length: Math.max(state.maxFocus, state.focus)}, (_, i) => `<span class="w-3 h-3 rounded-full border-2 border-[#161326] ${i < state.focus ? 'bg-[#ffd86b]' : 'bg-[#e5dcc5]'}"></span>`).join('');
+  document.getElementById('chainBadge').textContent = `Chain ${state.chain}/3`; document.getElementById('drawCount').textContent = state.draw.length; const dc = document.getElementById('discardCount'); if (dc) dc.textContent = state.discard.length;
+  document.getElementById('endTurnBtn').disabled = state.phase !== 'player_turn';
+  document.getElementById('handArea').innerHTML = state.hand.map((c, i) => {
+    const canPlay = state.phase === 'player_turn' && c.cost <= state.focus;
+    return `<button type="button" onclick="playCard(${i})" ${canPlay ? '' : 'disabled'} class="spell-card type-${c.type} ${getSpellRarity(c)} p-2.5 text-left flex flex-col gap-1 min-h-[92px]"><div class="flex items-center justify-between gap-1"><span class="font-pixel text-[9px] uppercase text-[#6b647d]">${c.type}</span><span class="cost-gem w-5 h-5 rounded-full inline-flex items-center justify-center font-pixel text-[10px] font-bold">${c.cost}</span></div><div class="font-pixel text-[11px] font-bold text-[#161326] leading-tight">${c.name}</div><div class="text-[11px] font-semibold text-[#4b4559] leading-snug">${c.desc}</div></button>`;
+  }).join('');
+}
+function openDeck() {
+  if (!state) return; const grouped = {};
+  state.masterDeck.forEach(c => {
+    const key = c.id + (c.upgraded ? '_up' : '');
+    if (!grouped[key]) grouped[key] = { card: c, count: 0 };
+    grouped[key].count++;
+  });
+  document.getElementById('deckGrid').innerHTML = Object.values(grouped).map(({card:c, count}) => `<div class="spell-card type-${c.type} ${getSpellRarity(c)} p-2.5 flex flex-col gap-1"><div class="flex justify-between font-pixel text-[9px]"><span class="uppercase text-[#6b647d]">${c.type}</span><span class="text-[#b45309]">${c.cost} • ×${count}</span></div><div class="font-pixel text-[11px] font-bold text-[#161326]">${c.name}</div><div class="text-[10px] font-semibold text-[#4b4559]">${c.desc}</div></div>`).join('');
+  document.getElementById('deckModal').classList.remove('hidden');
+}
+let splashDismissed = false;
+function dismissSplash() {
+  if (splashDismissed) return;
+  splashDismissed = true;
+  const sp = document.getElementById('splashOverlay');
+  if (sp) {
+    sp.classList.add('fade-out');
+    sp.style.pointerEvents = 'none';
+    setTimeout(() => { sp.style.display = 'none'; }, 500);
+  }
+  try { startBgmLoop(); playMagicChime([523.25, 659.25, 783.99]); } catch {}
+}
+setTimeout(dismissSplash, 1750);
+window.addEventListener('load', () => setTimeout(dismissSplash, 1900));
+setTimeout(() => {
+  const sp = document.getElementById('splashOverlay');
+  if (sp) { sp.classList.add('fade-out'); sp.style.display = 'none'; sp.style.pointerEvents = 'none'; }
+}, 3200);
+document.addEventListener('pointerdown', () => { startBgmLoop(); }, { once: true });
+renderTitle();
+</script>
+<div id="wardrobeModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('wardrobeModal')">
+  <div class="cream-card rounded-3xl p-4 w-full max-w-md max-h-[88vh] overflow-y-auto space-y-3">
+    <div class="flex items-center justify-between">
+      <h2 class="font-pixel text-base font-bold text-[#161326]">Wizard Wardrobe</h2>
+      <button type="button" onclick="closeModal('wardrobeModal')" class="hud-pill px-2.5 py-1 rounded-lg font-pixel text-[10px] font-bold">Done</button>
+    </div>
+    <div class="flex items-center gap-3 bg-[#f2e6cf] border-2 border-[#161326] rounded-2xl p-2.5">
+      <div id="wardrobePreview" class="sprite-frame w-16 h-16 rounded-2xl flex items-center justify-center shrink-0"></div>
+      <div class="min-w-0 flex-1 space-y-1.5">
+        <div class="flex items-center gap-1.5">
+          <input id="wardrobeNameInput" type="text" maxlength="18" placeholder="Custom wizard name" onchange="setCustomWizardName(this.value)" class="flex-1 min-w-0 bg-[#fff9ec] border-2 border-[#161326] rounded-xl px-2 py-1 text-xs font-bold text-[#161326]" />
+          <button type="button" onclick="randomizeWizardName()" class="hud-pill px-2 py-1 rounded-xl font-pixel text-[9px] font-bold">🎲</button>
+        </div>
+        <div id="wardrobeUnlockHint" class="text-[10px] font-bold text-[#9a3412]">Clear terms &amp; earn House Merit to unlock looks.</div>
+      </div>
+    </div>
+    <div class="space-y-1">
+      <div class="font-pixel text-[9px] text-[#161326]">ROBE / TRIM PALETTE</div>
+      <div id="robePaletteGrid" class="grid grid-cols-2 gap-1.5"></div>
+    </div>
+    <div class="space-y-1">
+      <div class="font-pixel text-[9px] text-[#161326]">WAND &amp; HAT CHARMS</div>
+      <div id="charmGrid" class="grid grid-cols-2 gap-1.5"></div>
+    </div>
+  </div>
+</div>
+
+<div id="forgeModal" class="modal-backdrop hidden">
+  <div class="cream-card rounded-3xl p-4 w-full max-w-md max-h-[90vh] overflow-y-auto space-y-3">
+    <div class="text-center">
+      <div class="font-pixel text-[10px] text-[#b45309]">SPELLBOOK FORGE • SCULPT YOUR ENGINE</div>
+      <h2 class="font-pixel text-lg font-bold text-[#161326]">Refine Your Deck</h2>
+      <p class="text-xs font-semibold text-[#6b647d]">Upgrade a spell (+), Clone a combo piece (×2), or Burn dead weight (-1).</p>
+    </div>
+    <div class="grid grid-cols-3 gap-1.5">
+      <button type="button" id="forgeTabUpgrade" onclick="setForgeMode('upgrade')" class="hud-pill rounded-xl py-1.5 font-pixel text-[9px] font-bold bg-[#ffe89e]">UPGRADE (+)</button>
+      <button type="button" id="forgeTabClone" onclick="setForgeMode('clone')" class="hud-pill rounded-xl py-1.5 font-pixel text-[9px] font-bold">CLONE (×2)</button>
+      <button type="button" id="forgeTabBurn" onclick="setForgeMode('burn')" class="hud-pill rounded-xl py-1.5 font-pixel text-[9px] font-bold">BURN (-1)</button>
+    </div>
+    <div id="forgeGrid" class="grid grid-cols-2 gap-2"></div>
+    <button type="button" onclick="skipForge()" class="btn-3d btn-gold w-full py-2 rounded-xl font-pixel text-xs font-bold">Leave Forge</button>
+  </div>
+</div>
+<div id="gambleModal" class="modal-backdrop hidden">
+  <div class="cream-card rounded-3xl p-5 w-full max-w-sm text-center space-y-3">
+    <div class="font-pixel text-[10px] text-rose-700">BOSS CORRIDOR • PUSH YOUR LUCK</div>
+    <h2 id="gambleBossName" class="font-pixel text-lg font-bold text-[#161326]">Year Boss Ahead</h2>
+    <p class="text-xs font-semibold text-[#4b4559]">Take a <strong>Midnight Dare</strong> for huge score &amp; combo momentum, or enter safely.</p>
+    <div class="bg-[#fee2e2] border-2 border-[#161326] rounded-2xl p-3 text-left text-xs space-y-1">
+      <div class="font-pixel text-[10px] text-rose-900">MIDNIGHT DARE</div>
+      <div>• Start fight at <strong>-6 HP</strong> (min 1 HP)</div>
+      <div>• Gain <strong>+0.8x Starting Mult</strong>, <strong>+1 Focus Turn 1</strong> &amp; <strong>+150 Score</strong> on KO!</div>
+    </div>
+    <div class="grid grid-cols-2 gap-2">
+      <button type="button" onclick="resolveCurfewGamble(true)" class="btn-3d btn-red py-2.5 rounded-xl font-pixel text-[10px] font-bold">TAKE DARE</button>
+      <button type="button" onclick="resolveCurfewGamble(false)" class="btn-3d btn-blue py-2.5 rounded-xl font-pixel text-[10px] font-bold">PLAY SAFE</button>
+    </div>
+  </div>
+</div>
+<div id="leaderboardModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('leaderboardModal')">
+  <div class="cream-card rounded-3xl p-4 w-full max-w-md max-h-[88vh] overflow-y-auto space-y-3">
+    <div class="flex items-center justify-between">
+      <h2 class="font-pixel text-base font-bold text-[#161326]">House Leaderboard</h2>
+      <button type="button" onclick="closeModal('leaderboardModal')" class="hud-pill px-2.5 py-1 rounded-lg font-pixel text-[10px] font-bold">Close</button>
+    </div>
+    <div class="text-[11px] font-semibold text-[#6b647d]">Top local runs + paste a mate's run code to settle group-chat debates.</div>
+    <div id="leaderboardRows" class="space-y-1.5"></div>
+    <div class="bg-[#f2e6cf] border-2 border-[#161326] rounded-2xl p-2.5 space-y-2">
+      <div class="font-pixel text-[9px] text-[#161326]">COMPARE MATE'S RUN CODE</div>
+      <div class="flex gap-1.5">
+        <input id="mateCodeInput" type="text" placeholder="AC1|Name|House|Mode|Score|Duels|Grade" class="flex-1 min-w-0 bg-[#fff9ec] border-2 border-[#161326] rounded-xl px-2 py-1 text-[11px] font-bold text-[#161326]" />
+        <button type="button" onclick="importMateCode()" class="btn-3d btn-blue px-3 py-1 rounded-xl font-pixel text-[9px] font-bold shrink-0">Add</button>
+      </div>
+      <div id="mateCompareStatus" class="text-[10px] font-bold text-[#9a3412]"></div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
