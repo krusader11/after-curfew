@@ -572,10 +572,26 @@ function playCard(idx) {
   state.chain++; let msg = `You cast ${card.name}!`;
   if (state.chain === 3 && state.enemyHp > 0) { state.chain = 0; dealDamageToEnemy(3); msg = `OVERCAST! Free +3 Magic Spark!`; sfx(780, 0.14, 'triangle', 0.07); }
   setBanner(msg); renderCombat();
-  if (state.enemyHp <= 0) { state.phase = 'reward'; later(onDuelWin, 420); }
+  if (state.enemyHp <= 0) {
+    state.phase = 'reward';
+    later(() => {
+      try {
+        onDuelWin();
+      } catch (err) {
+        document.getElementById('rewardHpText').textContent = `${state.hp}/${state.maxHp}`;
+        document.getElementById('rewardModal').classList.remove('hidden');
+        setBanner('Duel won! Pick your reward.');
+      }
+    }, 250);
+  }
 }
 function endPlayerTurn() {
-  if (!state || state.phase !== 'player_turn') return;
+  if (!state) return;
+  if (state.phase === 'reward') {
+    document.getElementById('rewardModal').classList.remove('hidden');
+    return;
+  }
+  if (state.phase !== 'player_turn') return;
   state.phase = 'enemy_resolving'; state.discard.push(...state.hand); state.hand = [];
   if (state.weak > 0) state.weak--; if (state.vuln > 0) state.vuln--;
   setBanner(`${state.enemy.name} prepares to cast...`); renderCombat();
@@ -596,6 +612,20 @@ function endPlayerTurn() {
       else later(() => { pickEnemyMove(); beginPlayerTurn(); }, 620);
     }, 580);
   }, 340);
+}
+function onDuelWin() {
+  try { sfx(660, 0.14, 'triangle', 0.07); } catch {}
+  try { unlockAch('first_win'); } catch {}
+  if (state.round + 1 >= state.ladder.length) { finishRun(true); return; }
+  state.hp = Math.min(state.maxHp, state.hp + 8);
+  if (state.potions.length < 2) {
+    const nextPot = POTIONS[Math.floor(rng() * POTIONS.length)] || POTIONS[0];
+    if (nextPot) state.potions.push(nextPot);
+  }
+  document.getElementById('rewardHpText').textContent = `${state.hp}/${state.maxHp}`;
+  const choices = shuffle(DRAFT_POOL).slice(0, 3).map(id => SPELLS[id]).filter(Boolean);
+  document.getElementById('rewardCards').innerHTML = choices.map(c => `<button type="button" onclick="pickReward('${c.id}')" class="spell-card type-${c.type} p-3 text-left flex flex-col gap-1"><div class="flex justify-between items-center gap-1"><span class="font-pixel text-[9px] uppercase text-[#6b647d]">${c.type}</span><span class="cost-gem w-5 h-5 rounded-full inline-flex items-center justify-center font-pixel text-[10px] font-bold">${c.cost}</span></div><div class="font-pixel text-xs font-bold text-[#161326]">${c.name}</div><div class="text-[11px] font-semibold text-[#4b4559]">${c.desc}</div></button>`).join('');
+  document.getElementById('rewardModal').classList.remove('hidden');
 }
 function onDuelWin() {
   sfx(660, 0.14, 'triangle', 0.07); unlockAch('first_win');
