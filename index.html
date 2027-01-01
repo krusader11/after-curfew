@@ -730,6 +730,51 @@ function openDeck() {
   document.getElementById('deckGrid').innerHTML = Object.keys(counts).map(id => { const c = SPELLS[id]; return `<div class="spell-card type-${c.type} p-2.5 flex flex-col gap-1"><div class="flex justify-between font-pixel text-[9px]"><span class="uppercase text-[#6b647d]">${c.type}</span><span class="text-[#b45309]">${c.cost} • ×${counts[id]}</span></div><div class="font-pixel text-[11px] font-bold text-[#161326]">${c.name}</div><div class="text-[10px] font-semibold text-[#4b4559]">${c.desc}</div></div>`; }).join('');
   document.getElementById('deckModal').classList.remove('hidden');
 }
+  (function installKoWatchdog() {
+  let koTick = 0;
+  setInterval(() => {
+    if (!state || state.phase === 'end') { koTick = 0; return; }
+    if (state.enemyHp <= 0) {
+      const rm = document.getElementById('rewardModal');
+      const em = document.getElementById('endModal');
+      const cm = document.getElementById('curioModal');
+      if (em && !em.classList.contains('hidden')) return;
+      if (cm && !cm.classList.contains('hidden')) return;
+      if (rm && !rm.classList.contains('hidden')) return;
+
+      koTick++;
+      if (koTick < 2) return;
+      koTick = 0;
+
+      state.phase = 'reward';
+      if (state.round + 1 >= state.ladder.length) {
+        try { finishRun(true); } catch {
+          document.getElementById('endTitle').textContent = 'Victory!';
+          document.getElementById('endDesc').textContent = 'You cleared the ladder!';
+          em.classList.remove('hidden');
+        }
+        return;
+      }
+
+      state.hp = Math.min(state.maxHp, state.hp + 8);
+      if (Array.isArray(state.potions) && state.potions.length < 2 && typeof POTIONS !== 'undefined') {
+        state.potions.push(POTIONS[Math.floor(Math.random() * POTIONS.length)]);
+      }
+      document.getElementById('rewardHpText').textContent = `${state.hp}/${state.maxHp}`;
+      const pool = (typeof DRAFT_POOL !== 'undefined' ? DRAFT_POOL : Object.keys(SPELLS))
+        .map(id => SPELLS[id]).filter(Boolean);
+      const picks = pool.sort(() => Math.random() - 0.5).slice(0, 3);
+      document.getElementById('rewardCards').innerHTML = picks.map(c =>
+        `<button type="button" onclick="pickReward('${c.id}')" class="spell-card type-${c.type} p-3 text-left flex flex-col gap-1"><div class="flex justify-between items-center gap-1"><span class="font-pixel text-[9px] uppercase text-[#6b647d]">${c.type}</span><span class="cost-gem w-5 h-5 rounded-full inline-flex items-center justify-center font-pixel text-[10px] font-bold">${c.cost}</span></div><div class="font-pixel text-xs font-bold text-[#161326]">${c.name}</div><div class="text-[11px] font-semibold text-[#4b4559]">${c.desc}</div></button>`
+      ).join('');
+      rm.classList.remove('hidden');
+      try { renderCombat(); } catch {}
+    } else {
+      koTick = 0;
+    }
+  }, 450);
+})();
+
 renderTitle();
 </script>
 </body>
