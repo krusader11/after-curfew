@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en" style="background:#0e1226;color:#161326;">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AFTER CURFEW: Dueling Club</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #161326; --cream: #fff9ec; --cream-dim: #f2e6cf; --gold: #f5c249; }
+  html, body {
+    background-color: #0e1226 !important; color: #161326 !important;
+    font-family: 'Inter', system-ui, sans-serif;
+    margin: 0; padding: 0; min-height: 100vh; overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .font-pixel { font-family: 'Silkscreen', monospace; }
+  .magic-bg {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 16%, rgba(191, 219, 254, 0.22), transparent 46%),
+      radial-gradient(circle at 18% 30%, rgba(251, 191, 36, 0.18), transparent 30%),
+      radial-gradient(circle at 82% 26%, rgba(251, 191, 36, 0.18), transparent 30%),
+      linear-gradient(180deg, #131a3a 0%, #241e4a 56%, #182636 100%);
+  }
+  @keyframes bob { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
+  .sprite-bob { animation: bob 1.6s ease-in-out infinite; }
+  @keyframes floatCandle { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
+  .candle-float { animation: floatCandle 3.6s ease-in-out infinite; }
+  .candle-float-2 { animation: floatCandle 4.4s ease-in-out infinite 1.2s; }
+  @keyframes moteRise { 0% { opacity: 0; transform: translateY(10px); } 40% { opacity: 0.95; } 100% { opacity: 0; transform: translateY(-50px); } }
+  .mote { animation: moteRise 4s linear infinite; }
+  .cream-card { background: var(--cream); border: 3px solid var(--ink); box-shadow: 0 6px 0 var(--ink), 0 12px 26px rgba(0,0,0,0.48); }
+  .dark-card { background: #1a1e38; color: #fff9ec; border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); }
+  .hud-pill { background: var(--cream); color: var(--ink); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); transition: transform 0.08s ease, box-shadow 0.08s ease; }
+  .hud-pill:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+  .btn-3d { border: 3px solid var(--ink); transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.1s ease; }
+  .btn-3d:hover:not(:disabled) { filter: brightness(1.05); }
+  .btn-3d:active:not(:disabled) { transform: translateY(3px); }
+  .btn-3d:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-red { background: linear-gradient(180deg, #f2555a 0%, #d42c37 100%); color: #fff; box-shadow: inset 0 2px 0 rgba(255,255,255,0.3), 0 4px 0 #7a141c; }
+  .btn-gold { background: linear-gradient(180deg, #ffd86b 0%, #e5a928 100%); color: var(--ink); box-shadow: inset 0 2px 0 rgba(255,255,255,0.45), 0 4px 0 #8a5e0c; }
+  .btn-blue { background: linear-gradient(180deg, #5294ff 0%, #2b65d9 100%); color: #fff; box-shadow: inset 0 2px 0 rgba(255,255,255,0.3), 0 4px 0 #16377a; }
+  .btn-green { background: linear-gradient(180deg, #3ac777 0%, #1f9452 100%); color: #fff; box-shadow: inset 0 2px 0 rgba(255,255,255,0.3), 0 4px 0 #0e4d29; }
+  .btn-purple { background: linear-gradient(180deg, #a366ff 0%, #7134d9 100%); color: #fff; box-shadow: inset 0 2px 0 rgba(255,255,255,0.3), 0 4px 0 #3f1882; }
+  .spell-card { background: var(--cream); color: var(--ink); border: 2.5px solid var(--ink); box-shadow: 0 4px 0 var(--ink); border-radius: 0.85rem; transition: transform 0.09s ease, box-shadow 0.09s ease; word-wrap: break-word; overflow-wrap: break-word; white-space: normal; }
+  .spell-card:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
+  .spell-card:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+  .spell-card:disabled { opacity: 0.45; cursor: not-allowed; }
+  .type-attack { border-top: 5px solid #ef4444; }
+  .type-ward   { border-top: 5px solid #0ea5e9; }
+  .type-skill  { border-top: 5px solid #9333ea; }
+  .type-hex    { border-top: 5px solid #16a34a; }
+  .sprite-frame { background: radial-gradient(circle at 50% 38%, #54629e 0%, #272f59 68%, #161a33 100%); border: 2.5px solid var(--ink); box-shadow: inset 0 2px 0 rgba(255,255,255,0.22); }
+  .enraged-frame { box-shadow: 0 0 0 3px #ef4444, 0 0 18px rgba(239,68,68,0.75) !important; }
+  .cost-gem { background: #ffd86b; color: var(--ink); border: 2px solid var(--ink); }
+  .notif-dot { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: #ef4444; color: #fff; border: 2px solid var(--ink); font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .shake { animation: shake 0.25s ease; }
+  @keyframes vfxAttack { 0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.9), 0 6px 0 var(--ink); } 50% { box-shadow: 0 0 24px 8px rgba(251,191,36,0.85), 0 6px 0 var(--ink); } 100% { box-shadow: 0 6px 0 var(--ink); } }
+  .vfx-attack { animation: vfxAttack 0.35s ease; }
+  @keyframes vfxWard { 0% { box-shadow: 0 0 0 0 rgba(56,189,248,0.9), 0 6px 0 var(--ink); } 50% { box-shadow: 0 0 22px 8px rgba(56,189,248,0.75), 0 6px 0 var(--ink); } 100% { box-shadow: 0 6px 0 var(--ink); } }
+  .vfx-ward { animation: vfxWard 0.4s ease; }
+  @keyframes vfxHex { 0% { box-shadow: 0 0 0 0 rgba(168,85,247,0.9), 0 6px 0 var(--ink); } 50% { box-shadow: 0 0 22px 8px rgba(34,197,94,0.7), 0 6px 0 var(--ink); } 100% { box-shadow: 0 6px 0 var(--ink); } }
+  .vfx-hex { animation: vfxHex 0.4s ease; }
+  @keyframes boltFly {
+    0% { left: 22%; top: 34%; opacity: 1; transform: scale(1) rotate(0deg); }
+    65% { left: 74%; top: 28%; opacity: 1; transform: scale(1.35) rotate(180deg); }
+    100% { left: 82%; top: 30%; opacity: 0; transform: scale(0.4) rotate(360deg); }
+  }
+  .bolt-vfx { position: fixed; z-index: 45; pointer-events: none; animation: boltFly 0.34s ease-out forwards; }
+  @keyframes floatUp { 0% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -34px) scale(1.1); } }
+  .float-num { position: absolute; left: 50%; top: 26%; font-weight: 900; pointer-events: none !important; animation: floatUp 0.85s ease forwards; z-index: 40; text-shadow: 0 2px 0 #161326, 0 -1px 0 #161326, 1px 0 0 #161326, -1px 0 0 #161326; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(10, 12, 26, 0.84); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 50; }
+</style>
+</head>
+<body class="min-h-screen flex flex-col relative">
+<div class="magic-bg">
+  <svg class="w-full h-full" preserveAspectRatio="xMidYMax slice" viewBox="0 0 360 720" shape-rendering="crispEdges">
+    <rect x="164" y="54" width="32" height="32" fill="#fef08a" opacity="0.25"/>
+    <rect x="169" y="59" width="22" height="22" fill="#fef9c3" opacity="0.65"/>
+    <path d="M100 720 V215 C100 120 180 72 180 72 C180 72 260 120 260 215 V720 Z" fill="#253269" opacity="0.5"/>
+    <path d="M114 720 V220 C114 136 180 92 180 92 C180 92 246 136 246 220 V720 Z" fill="none" stroke="#ffd86b" stroke-width="2" opacity="0.32"/>
+    <g class="candle-float">
+      <rect x="42" y="108" width="8" height="22" fill="#fef3c7"/><rect x="44" y="100" width="4" height="8" fill="#fbbf24"/><rect x="40" y="96" width="12" height="14" fill="#fde047" opacity="0.28"/>
+      <rect x="304" y="136" width="8" height="24" fill="#fef3c7"/><rect x="306" y="128" width="4" height="8" fill="#fbbf24"/><rect x="302" y="124" width="12" height="14" fill="#fde047" opacity="0.28"/>
+    </g>
+    <g class="candle-float-2">
+      <rect x="76" y="182" width="6" height="18" fill="#fef3c7"/><rect x="77" y="176" width="4" height="6" fill="#fbbf24"/>
+      <rect x="272" y="92" width="6" height="18" fill="#fef3c7"/><rect x="273" y="86" width="4" height="6" fill="#fbbf24"/>
+    </g>
+    <rect x="64" y="340" width="4" height="4" fill="#fde047" class="mote"/>
+    <rect x="284" y="380" width="4" height="4" fill="#c4b5fd" class="mote" style="animation-delay:1.1s"/>
+    <rect x="148" y="420" width="4" height="4" fill="#fde047" class="mote" style="animation-delay:2.1s"/>
+    <rect x="220" y="310" width="4" height="4" fill="#93c5fd" class="mote" style="animation-delay:0.6s"/>
+    <path d="M0 720 V624 H36 V584 H56 V558 H68 V584 H88 V624 H140 V592 H164 V556 H180 V532 H196 V556 H220 V592 H272 V624 H304 V578 H328 V578 H344 V624 H360 V720 Z" fill="#182040" opacity="0.95"/>
+    <rect x="56" y="604" width="8" height="12" fill="#fbbf24" opacity="0.9"/><rect x="174" y="580" width="12" height="16" fill="#fde047" opacity="0.95"/><rect x="312" y="598" width="8" height="12" fill="#fbbf24" opacity="0.9"/>
+  </svg>
+</div>
+<div id="app" class="relative z-10 w-full max-w-md mx-auto px-3 pt-4 pb-6 flex-1 flex flex-col">
+  <header id="homeHud" class="flex items-center justify-between gap-1.5 mb-2.5">
+    <button type="button" onclick="openGrimoire()" class="hud-pill rounded-xl px-2.5 py-1.5 flex items-center gap-2 text-left">
+      <div class="w-3 h-3 rounded-sm bg-emerald-500 border-2 border-[#161326]"></div>
+      <div><div class="font-pixel text-[9px] text-[#6b647d] leading-none">GRIMOIRE</div><div id="grimoireCount" class="font-pixel text-xs font-bold text-[#161326] leading-tight">0 / 37</div></div>
+    </button>
+    <div class="flex items-center gap-1.5">
+      <div class="hud-pill rounded-xl px-2.5 py-1.5 flex items-center gap-1 font-pixel text-xs font-bold text-[#d97706]" title="Daily Streak">
+        <svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="1" width="2" height="3" fill="#f97316"/><rect x="5" y="4" width="6" height="3" fill="#f97316"/><rect x="4" y="7" width="8" height="5" fill="#ea580c"/><rect x="6" y="8" width="4" height="4" fill="#fde047"/><rect x="5" y="12" width="6" height="2" fill="#ea580c"/></svg>
+        <span id="hudStreak">0</span>
+      </div>
+      <button type="button" id="chestBtn" onclick="claimDailyChest()" class="hud-pill relative rounded-xl p-2 bg-[#ffe89e]" title="Daily Blessing (+5 Max HP)">
+        <svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="2" y="5" width="12" height="9" fill="#d97706" stroke="#161326" stroke-width="1"/><rect x="2" y="7" width="12" height="2" fill="#fef08a"/><rect x="7" y="5" width="2" height="9" fill="#ef4444"/><rect x="5" y="3" width="6" height="2" fill="#ef4444"/></svg>
+        <span id="chestDot" class="notif-dot hidden">!</span>
+      </button>
+      <button type="button" onclick="openTrophies()" class="hud-pill relative rounded-xl p-2 bg-[#fff3c4]" title="Achievements">
+        <svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="4" y="2" width="8" height="6" fill="#eab308"/><rect x="2" y="3" width="2" height="3" fill="#ca8a04"/><rect x="12" y="3" width="2" height="3" fill="#ca8a04"/><rect x="6" y="8" width="4" height="3" fill="#ca8a04"/><rect x="4" y="11" width="8" height="2" fill="#854d0e"/></svg>
+        <span id="trophyDot" class="notif-dot hidden">!</span>
+      </button>
+      <button type="button" id="muteBtn" onclick="toggleMute()" class="hud-pill rounded-xl px-2 py-1.5 font-pixel text-[10px] font-bold">SFX</button>
+    </div>
+  </header>
+
+  <button type="button" id="achToast" onclick="openTrophies()" class="hidden mb-2.5 w-full cream-card rounded-2xl p-2.5 flex items-center gap-3 text-left">
+    <div id="toastPortrait" class="sprite-frame w-11 h-11 rounded-xl flex items-center justify-center shrink-0"></div>
+    <div class="min-w-0 flex-1">
+      <div class="font-pixel text-[9px] text-[#b45309]">ACHIEVEMENT COMPLETE</div>
+      <div id="toastTitle" class="font-pixel text-sm font-bold text-[#161326] truncate">First Steps</div>
+      <div class="text-[11px] font-semibold text-[#6b647d]">Tap here to claim</div>
+    </div>
+  </button>
+
+  <section id="titleScreen" class="flex-1 flex flex-col justify-center gap-3">
+    <div class="text-center">
+      <div class="font-pixel text-[10px] tracking-widest text-[#ffd86b] drop-shadow-[0_2px_0_#161326]">MAGICAL DUELING ROGUELITE</div>
+      <h1 class="font-pixel text-3xl font-bold text-[#fff9ec] drop-shadow-[0_4px_0_#161326] tracking-tight">AFTER CURFEW</h1>
+    </div>
+    <div class="cream-card rounded-3xl p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2 bg-[#f2e6cf] border-2 border-[#161326] rounded-2xl p-2">
+        <button type="button" onclick="openHouses()" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
+          <div id="activeHousePortrait" class="sprite-frame w-12 h-12 rounded-xl flex items-center justify-center shrink-0"></div>
+          <div class="min-w-0">
+            <div id="activeHouseName" class="font-pixel text-xs font-bold text-[#161326] truncate">Crimson Lion</div>
+            <div id="activeHousePerk" class="text-[11px] font-bold text-[#9a3412] truncate">55 HP • Tap to swap</div>
+          </div>
+        </button>
+        <button type="button" onclick="toggleDifficulty()" id="diffBtn" class="btn-3d btn-gold px-2.5 py-1 rounded-xl font-pixel text-[10px] font-bold shrink-0">Normal</button>
+      </div>
+      <button type="button" onclick="startRun('daily')" class="btn-3d btn-red w-full py-3.5 px-4 rounded-2xl flex items-center justify-center gap-3">
+        <div id="heroWizardIcon" class="w-9 h-9 flex items-center justify-center shrink-0"></div>
+        <div class="text-left min-w-0">
+          <div class="font-pixel text-sm font-bold leading-tight">Daily Cursed Deck</div>
+          <div id="dailySub" class="text-[11px] font-bold opacity-95 truncate">3-Duel Gauntlet</div>
+        </div>
+      </button>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" onclick="startRun('dungeon1')" class="btn-3d btn-blue rounded-2xl p-2 flex flex-col items-center justify-center text-center gap-1 min-h-[88px]">
+          <span class="bg-black/30 px-1.5 py-0.5 rounded font-pixel text-[8px]">LVL 1 ★☆☆</span>
+          <span class="font-pixel text-[9px] font-bold leading-tight">Dueling Club</span>
+        </button>
+        <button type="button" onclick="startRun('dungeon2')" class="btn-3d btn-green rounded-2xl p-2 flex flex-col items-center justify-center text-center gap-1 min-h-[88px]">
+          <span class="bg-black/30 px-1.5 py-0.5 rounded font-pixel text-[8px]">LVL 2 ★★☆</span>
+          <span class="font-pixel text-[9px] font-bold leading-tight">Greenhouse</span>
+        </button>
+        <button type="button" onclick="startRun('dungeon3')" class="btn-3d btn-purple rounded-2xl p-2 flex flex-col items-center justify-center text-center gap-1 min-h-[88px]">
+          <span class="bg-black/30 px-1.5 py-0.5 rounded font-pixel text-[8px]">LVL 3 ★★★</span>
+          <span class="font-pixel text-[9px] font-bold leading-tight">Vault</span>
+        </button>
+      </div>
+      <div class="flex items-center justify-between pt-1 text-[11px] font-bold text-[#6b647d]">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="openHelp()" class="underline hover:text-[#161326]">How to Play</button>
+          <button type="button" onclick="shareGame()" id="titleShareBtn" class="underline hover:text-[#161326]">Share</button>
+        </div>
+        <span id="blessingTag" class="text-[10px] text-emerald-700 font-extrabold"></span>
+      </div>
+    </div>
+    <button type="button" onclick="openChangelog()" class="btn-3d btn-gold mx-auto px-4 py-2 rounded-full flex items-center gap-2 text-xs font-extrabold">
+      <span class="bg-[#d42c37] text-white font-pixel text-[9px] px-1.5 py-0.5 rounded-md">NEW!</span>
+      <span>See what's changed</span>
+    </button>
+  </section>
+
+  <section id="combatScreen" class="hidden flex-1 flex flex-col justify-between gap-2">
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <div class="font-pixel text-sm font-bold text-[#ffd86b] drop-shadow-[0_2px_0_#161326] leading-tight">AFTER CURFEW</div>
+        <div id="subHeader" class="text-[11px] text-[#e2ddf0] font-bold">LVL 1 • Round 1/5</div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="openHelp()" class="hud-pill px-2.5 py-1 rounded-xl font-pixel text-xs font-bold">?</button>
+        <button type="button" onclick="openDeck()" class="hud-pill px-2.5 py-1 rounded-xl font-pixel text-[10px] font-bold">Deck (<span id="deckCount">0</span>)</button>
+      </div>
+    </div>
+    <div class="flex items-center justify-between gap-1.5">
+      <div id="curioBar" class="flex flex-wrap gap-1 text-[10px]"></div>
+      <div id="potionBelt" class="flex items-center gap-1.5 shrink-0"></div>
+    </div>
+    <div class="grid grid-cols-2 gap-2.5 items-stretch relative">
+      <div id="playerBox" class="cream-card rounded-2xl p-2.5 text-center relative flex flex-col justify-between">
+        <div>
+          <div id="playerBadge" class="mb-2 inline-flex items-center justify-center min-h-[22px] max-w-full px-2 py-0.5 rounded-full bg-emerald-100 border-2 border-[#161326] font-pixel text-[9px] font-bold text-emerald-900 truncate">Your Turn</div>
+          <div id="playerAvatar" class="sprite-frame w-16 h-16 mx-auto mb-1.5 flex items-center justify-center rounded-2xl"></div>
+          <div id="playerName" class="font-pixel text-[11px] font-bold text-[#161326] truncate">You</div>
+          <div id="playerSub" class="text-[10px] font-semibold text-[#6b647d] truncate">Wizard</div>
+        </div>
+        <div class="mt-2">
+          <div class="w-full h-3 bg-[#e5dcc5] rounded-full overflow-hidden border-2 border-[#161326]"><div id="playerHpBar" class="h-full bg-emerald-500 transition-all duration-300" style="width:100%"></div></div>
+          <div class="flex justify-center items-center gap-2 mt-1 text-[11px]"><span id="playerHpText" class="font-extrabold text-emerald-800">50/50</span><span id="playerWardText" class="font-extrabold text-sky-700"></span></div>
+          <div id="playerStatus" class="flex flex-wrap justify-center gap-1 mt-1 min-h-[18px]"></div>
+        </div>
+      </div>
+      <div id="enemyBox" class="cream-card rounded-2xl p-2.5 text-center relative flex flex-col justify-between">
+        <div>
+          <div id="enemyIntent" class="mb-2 inline-flex items-center justify-center min-h-[22px] max-w-full px-2 py-0.5 rounded-full bg-amber-100 border-2 border-[#161326] font-pixel text-[9px] font-bold text-amber-950 truncate">Spark 6</div>
+          <div id="enemyAvatar" class="sprite-frame w-16 h-16 mx-auto mb-1.5 flex items-center justify-center rounded-2xl"></div>
+          <div id="enemyName" class="font-pixel text-[11px] font-bold text-[#161326] truncate">Rival</div>
+          <div id="enemySub" class="text-[10px] font-semibold text-[#6b647d] truncate">Challenger</div>
+        </div>
+        <div class="mt-2">
+          <div class="w-full h-3 bg-[#e5dcc5] rounded-full overflow-hidden border-2 border-[#161326]"><div id="enemyHpBar" class="h-full bg-rose-500 transition-all duration-300" style="width:100%"></div></div>
+          <div class="flex justify-center items-center gap-2 mt-1 text-[11px]"><span id="enemyHpText" class="font-extrabold text-rose-700">30/30</span><span id="enemyWardText" class="font-extrabold text-sky-700"></span></div>
+          <div id="enemyStatus" class="flex flex-wrap justify-center gap-1 mt-1 min-h-[18px]"></div>
+        </div>
+      </div>
+    </div>
+    <div id="combatBanner" class="dark-card rounded-xl px-3 py-2 text-center text-xs font-bold text-[#fff9ec] min-h-[36px] flex items-center justify-center">Your turn — play 3 spells to Overcast!</div>
+    <div class="cream-card rounded-2xl px-3 py-2 flex items-center justify-between gap-2 relative z-20">
+      <div class="flex items-center gap-1.5"><span class="font-pixel text-[9px] text-[#6b647d]">FOCUS</span><div id="focusDots" class="flex gap-1"></div><span id="focusText" class="font-pixel text-xs font-bold text-[#b45309] ml-0.5">3/3</span></div>
+      <div class="flex items-center gap-2 text-[10px] text-[#6b647d] font-bold">
+        <button type="button" onclick="showKeywordTip('chain')" class="px-1.5 py-0.5 rounded bg-amber-100 border border-[#161326] font-pixel text-[9px] text-amber-900" id="chainBadge">Chain 0/3</button>
+        <span>D:<strong id="drawCount" class="text-[#161326]">0</strong></span>
+      </div>
+      <button type="button" id="endTurnBtn" onclick="endPlayerTurn()" class="btn-3d btn-gold px-3 py-1.5 rounded-xl font-pixel text-[10px] font-bold shrink-0">END TURN</button>
+    </div>
+    <div id="handArea" class="grid grid-cols-2 sm:grid-cols-3 gap-2 items-stretch"></div>
+  </section>
+</div>
+
+<div id="houseModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('houseModal')"><div class="cream-card rounded-3xl p-4 w-full max-w-md max-h-[88vh] overflow-y-auto"><div class="flex items-center justify-between mb-3"><h2 class="font-pixel text-base font-bold text-[#161326]">Choose Wizard</h2><button type="button" onclick="closeModal('houseModal')" class="hud-pill px-2.5 py-1 rounded-lg font-pixel text-[10px] font-bold">Done</button></div><div id="houseGrid" class="space-y-2"></div></div></div>
+<div id="grimoireModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('grimoireModal')"><div class="cream-card rounded-3xl p-4 w-full max-w-md max-h-[88vh] overflow-y-auto"><div class="flex items-center justify-between mb-3"><h2 class="font-pixel text-base font-bold text-[#161326]">Grimoire</h2><button type="button" onclick="closeModal('grimoireModal')" class="hud-pill px-2.5 py-1 rounded-lg font-pixel text-[10px] font-bold">Close</button></div><div id="grimoireGrid" class="space-y-1.5 text-xs"></div><div class="mt-4 pt-3 border-t-2 border-[#161326]/20 flex items-center justify-between"><span class="text-[10px] font-bold text-[#6b647d]">Local Save Data</span><button type="button" id="resetSaveBtn" onclick="resetSaveData()" class="hud-pill px-2.5 py-1 rounded-lg font-pixel text-[9px] font-bold text-rose-700">Reset Save</button></div></div></div>
+<div id="trophyModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('trophyModal')"><div class="cream-card rounded-3xl p-4 w-full max-w-md max-h-[88vh] overflow-y-auto"><div class="flex items-center justify-between mb-3"><h2 class="font-pixel text-base font-bold text-[#161326]">Achievements</h2><button type="button" onclick="closeModal('trophyModal')" class="hud-pill px-2.5 py-1 rounded-lg font-pixel text-[10px] font-bold">Close</button></div><div id="trophyList" class="space-y-2"></div></div></div>
+<div id="changelogModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('changelogModal')"><div class="cream-card rounded-3xl p-4 w-full max-w-md max-h-[88vh] overflow-y-auto text-xs space-y-2.5"><div class="flex items-center justify-between"><h2 class="font-pixel text-base font-bold text-[#161326]">What's New v3.1.1</h2><button type="button" onclick="closeModal('changelogModal')" class="hud-pill px-2.5 py-1 rounded-lg font-pixel text-[10px] font-bold">Close</button></div><div class="bg-[#f2e6cf] border-2 border-[#161326] rounded-xl p-2.5 space-y-1"><strong>3-Level Ladder &amp; 10 Daily Decks:</strong> Added LVL 3 Forbidden Vault (★★★) and expanded Daily Cursed Decks to 10 rotating gimmick decks.</div><div class="bg-[#f2e6cf] border-2 border-[#161326] rounded-xl p-2.5 space-y-1"><strong>Mechanics Explained:</strong> <b>Thorns</b> reflects flat damage back when hit. <b>Weak</b> cuts attack dmg by 25%. <b>Vuln</b> boosts dmg taken by 50%. <b>Overcast</b> fires a free +3 Spark every 3 spells.</div><div class="bg-[#f2e6cf] border-2 border-[#161326] rounded-xl p-2.5 space-y-1"><strong>Visuals &amp; Stability:</strong> Cute 24×24 wizard faces, flying spell bolts, brighter moonlit Great Hall, and guarded KO/reward transitions.</div></div></div>
+<div id="helpModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('helpModal')"><div class="cream-card rounded-3xl p-4 w-full max-w-md max-h-[88vh] overflow-y-auto text-xs space-y-2.5"><div class="flex items-center justify-between"><h2 class="font-pixel text-base font-bold text-[#161326]">How to Play</h2><button type="button" onclick="closeModal('helpModal')" class="hud-pill px-2.5 py-1 rounded-lg font-pixel text-[10px] font-bold">Close</button></div>
+  <div class="grid grid-cols-2 gap-2">
+    <div class="bg-[#f2e6cf] border-2 border-[#161326] rounded-xl p-2.5"><div class="font-pixel text-[10px] text-[#b45309] mb-1">FOCUS &amp; CHAIN</div>Spend Focus to cast multiple spells. Every 3rd spell triggers <strong>Overcast (+3 Spark)</strong>.</div>
+    <div class="bg-[#f2e6cf] border-2 border-[#161326] rounded-xl p-2.5"><div class="font-pixel text-[10px] text-sky-800 mb-1">WARD &amp; POTIONS</div>Ward blocks damage before HP. Tap potions above the arena anytime for bursts.</div>
+  </div>
+  <div class="bg-[#f2e6cf] border-2 border-[#161326] rounded-xl p-2.5 space-y-1.5">
+    <div class="font-pixel text-[10px] text-[#161326]">STATUS GLOSSARY (TAP IN FIGHT)</div>
+    <div class="flex flex-wrap gap-1.5">
+      <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-900 border border-[#161326] font-extrabold text-[10px]">Weak -25% Atk</span>
+      <span class="px-2 py-0.5 rounded bg-orange-100 text-orange-900 border border-[#161326] font-extrabold text-[10px]">Vuln +50% Dmg</span>
+      <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-[#161326] font-extrabold text-[10px]">Thorns Reflects</span>
+      <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-900 border border-[#161326] font-extrabold text-[10px]">Enraged +3 @50%</span>
+    </div>
+  </div>
+  <div class="bg-[#fff3c4] border-2 border-[#161326] rounded-xl p-2.5"><strong>Pro Tip:</strong> Between duels you get +8 HP. If your deck already combos cleanly, tap <strong>Skip &amp; Rest (+15 HP)</strong> instead of bloating your draw pile.</div>
+</div></div>
+<div id="rewardModal" class="modal-backdrop hidden"><div class="cream-card rounded-3xl p-4 w-full max-w-md max-h-[90vh] overflow-y-auto"><div class="text-center mb-3"><div class="font-pixel text-[10px] text-emerald-700">DUEL WON!</div><h2 class="font-pixel text-lg font-bold text-[#161326]">Pick a Spell</h2><div class="mt-1 inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 border-2 border-[#161326] text-emerald-900">+8 HP &amp; Potion Refill • HP: <span id="rewardHpText">50/50</span></div></div><div id="rewardCards" class="grid grid-cols-1 gap-2 mb-3"></div><button type="button" onclick="skipRewardHeal()" class="btn-3d btn-green w-full py-2.5 rounded-xl font-pixel text-xs font-bold">Skip &amp; Rest (+15 HP)</button></div></div>
+<div id="curioModal" class="modal-backdrop hidden"><div class="cream-card rounded-3xl p-4 w-full max-w-md max-h-[90vh] overflow-y-auto"><div class="text-center mb-3"><div class="font-pixel text-[10px] text-[#b45309]">SECRET ALCOVE</div><h2 class="font-pixel text-lg font-bold text-[#161326]">Claim a Curio</h2><p class="text-xs font-semibold text-[#6b647d]">Stays active for the rest of this run.</p></div><div id="curioChoices" class="space-y-2"></div></div></div>
+<div id="deckModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('deckModal')"><div class="cream-card rounded-3xl p-4 w-full max-w-md max-h-[85vh] overflow-y-auto"><div class="flex items-center justify-between mb-3"><h2 class="font-pixel text-base font-bold text-[#161326]">Spellbook</h2><button type="button" onclick="closeModal('deckModal')" class="hud-pill px-2.5 py-1 rounded-lg font-pixel text-[10px] font-bold">Close</button></div><div id="deckGrid" class="grid grid-cols-2 gap-2"></div></div></div>
+<div id="endModal" class="modal-backdrop hidden"><div class="cream-card rounded-3xl p-5 w-full max-w-sm text-center space-y-3"><div id="endPortrait" class="sprite-frame w-16 h-16 mx-auto flex items-center justify-center rounded-2xl"></div><h2 id="endTitle" class="font-pixel text-xl font-bold text-[#161326]">Victory!</h2><div id="dailyTrail" class="hidden font-pixel text-base tracking-widest bg-[#f2e6cf] border-2 border-[#161326] rounded-xl py-1.5"></div><p id="endDesc" class="text-xs font-semibold text-[#6b647d]"></p><div id="shareWrap" class="hidden"><button type="button" onclick="shareResult()" id="shareBtn" class="btn-3d btn-purple w-full py-2.5 rounded-xl font-pixel text-[11px] font-bold">Share Result</button></div><div class="grid grid-cols-2 gap-2"><button type="button" onclick="quickRematch()" class="btn-3d btn-blue py-2.5 rounded-xl font-pixel text-[11px] font-bold">Rematch</button><button type="button" onclick="backToTitle()" class="btn-3d btn-gold py-2.5 rounded-xl font-pixel text-[11px] font-bold">Home</button></div></div></div>
+
+<script>
+function pixelWizard(scarf='#ef4444', trim='#fde047', size=54, bob=true) {
+  return `<svg class="${bob ? 'sprite-bob' : ''}" width="${size}" height="${size}" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
+    <rect x="11" y="0" width="5" height="3" fill="#0b0d1a"/><rect x="9" y="2" width="7" height="3" fill="#0b0d1a"/>
+    <rect x="7" y="4" width="10" height="4" fill="#0b0d1a"/><rect x="3" y="7" width="18" height="4" fill="#0b0d1a"/>
+    <rect x="12" y="1" width="3" height="2" fill="#4f469c"/><rect x="10" y="3" width="5" height="2" fill="#5e54b5"/>
+    <rect x="8" y="5" width="8" height="2" fill="#6d63c9"/><rect x="7" y="7" width="10" height="1" fill="${scarf}"/>
+    <rect x="4" y="8" width="16" height="2" fill="#312b63"/><rect x="6" y="8" width="12" height="1" fill="${trim}" opacity="0.9"/>
+    <rect x="7" y="10" width="10" height="5" fill="#ffdcc0"/>
+    <rect x="9" y="11" width="2" height="3" fill="#161326"/><rect x="14" y="11" width="2" height="3" fill="#161326"/>
+    <rect x="9" y="11" width="1" height="1" fill="#ffffff"/><rect x="14" y="11" width="1" height="1" fill="#ffffff"/>
+    <rect x="7" y="13" width="2" height="1" fill="#fb7185" opacity="0.65"/><rect x="16" y="13" width="2" height="1" fill="#fb7185" opacity="0.65"/>
+    <rect x="4" y="15" width="16" height="7" fill="#0b0d1a"/>
+    <rect x="5" y="15" width="14" height="2" fill="${scarf}"/><rect x="10" y="17" width="4" height="5" fill="${scarf}"/>
+    <rect x="10" y="18" width="4" height="1" fill="${trim}"/>
+    <rect x="5" y="17" width="5" height="5" fill="#4c4694"/><rect x="14" y="17" width="5" height="5" fill="#4c4694"/>
+    <rect x="5" y="17" width="1" height="5" fill="#8b84d9" opacity="0.75"/>
+    <rect x="19" y="11" width="2" height="9" fill="#d97706"/><rect x="19" y="8" width="3" height="4" fill="#fde047"/><rect x="20" y="7" width="1" height="1" fill="#ffffff"/>
+  </svg>`;
+}
+function pixelRival(kind, color='#f59e0b', size=54) {
+  if (kind === 'student') return pixelWizard(color, '#fef08a', size, true);
+  const sprites = {
+    ghost: `<svg class="sprite-bob" width="${size}" height="${size}" viewBox="0 0 24 24" shape-rendering="crispEdges"><rect x="8" y="3" width="8" height="2" fill="#e2e8f0"/><rect x="6" y="5" width="12" height="12" fill="#f1f5f9"/><rect x="6" y="17" width="3" height="3" fill="#cbd5e1"/><rect x="10" y="17" width="4" height="3" fill="#cbd5e1"/><rect x="15" y="17" width="3" height="3" fill="#cbd5e1"/><rect x="8" y="9" width="2" height="3" fill="#161326"/><rect x="14" y="9" width="2" height="3" fill="#161326"/><rect x="7" y="12" width="2" height="1" fill="#fda4af" opacity="0.7"/><rect x="15" y="12" width="2" height="1" fill="#fda4af" opacity="0.7"/></svg>`,
+    gargoyle: `<svg class="sprite-bob" width="${size}" height="${size}" viewBox="0 0 24 24" shape-rendering="crispEdges"><rect x="2" y="6" width="5" height="8" fill="#475569"/><rect x="17" y="6" width="5" height="8" fill="#475569"/><rect x="7" y="5" width="10" height="13" fill="#64748b"/><rect x="7" y="2" width="2" height="3" fill="#94a3b8"/><rect x="15" y="2" width="2" height="3" fill="#94a3b8"/><rect x="9" y="9" width="2" height="2" fill="#fde047"/><rect x="13" y="9" width="2" height="2" fill="#fde047"/><rect x="9" y="13" width="6" height="2" fill="#1e293b"/><rect x="7" y="18" width="3" height="4" fill="#475569"/><rect x="14" y="18" width="3" height="4" fill="#475569"/></svg>`,
+    vine: `<svg class="sprite-bob" width="${size}" height="${size}" viewBox="0 0 24 24" shape-rendering="crispEdges"><rect x="8" y="3" width="8" height="3" fill="#4ade80"/><rect x="9" y="6" width="6" height="6" fill="#16a34a"/><rect x="10" y="8" width="2" height="2" fill="#fef08a"/><rect x="13" y="8" width="2" height="2" fill="#fef08a"/><rect x="4" y="9" width="5" height="3" fill="#22c55e"/><rect x="15" y="9" width="5" height="3" fill="#22c55e"/><rect x="7" y="12" width="10" height="9" fill="#b45309"/></svg>`,
+    hound: `<svg class="sprite-bob" width="${size}" height="${size}" viewBox="0 0 24 24" shape-rendering="crispEdges"><rect x="6" y="4" width="3" height="4" fill="#78350f"/><rect x="15" y="4" width="3" height="4" fill="#78350f"/><rect x="6" y="8" width="12" height="10" fill="#92400e"/><rect x="8" y="11" width="2" height="2" fill="#fde047"/><rect x="14" y="11" width="2" height="2" fill="#fde047"/><rect x="10" y="14" width="4" height="2" fill="#161326"/><rect x="7" y="18" width="3" height="4" fill="#78350f"/><rect x="14" y="18" width="3" height="4" fill="#78350f"/></svg>`,
+    root: `<svg class="sprite-bob" width="${size}" height="${size}" viewBox="0 0 24 24" shape-rendering="crispEdges"><rect x="4" y="3" width="16" height="6" fill="#15803d"/><rect x="3" y="6" width="18" height="4" fill="#22c55e"/><rect x="8" y="10" width="8" height="10" fill="#78350f"/><rect x="9" y="13" width="2" height="2" fill="#4ade80"/><rect x="13" y="13" width="2" height="2" fill="#4ade80"/><rect x="5" y="19" width="3" height="3" fill="#78350f"/><rect x="16" y="19" width="3" height="3" fill="#78350f"/></svg>`,
+    shade: `<svg class="sprite-bob" width="${size}" height="${size}" viewBox="0 0 24 24" shape-rendering="crispEdges"><rect x="7" y="2" width="10" height="4" fill="#311042"/><rect x="5" y="6" width="14" height="14" fill="#1e1035"/><rect x="8" y="10" width="2" height="2" fill="#f43f5e"/><rect x="14" y="10" width="2" height="2" fill="#f43f5e"/><rect x="9" y="15" width="6" height="2" fill="#c084fc"/></svg>`
+  };
+  return sprites[kind] || pixelWizard(color, '#fde047', size, true);
+}
+
+let audioCtx = null, muted = false;
+function sfx(freq, dur=0.09, type='triangle', vol=0.05) {
+  if (muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.value = vol;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    o.stop(audioCtx.currentTime + dur);
+  } catch {}
+}
+function toggleMute() { muted = !muted; document.getElementById('muteBtn').textContent = muted ? 'OFF' : 'SFX'; }
+function makeRng(seed) { let a = seed >>> 0; return function() { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function todayKey() { const d = new Date(); return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate(); }
+function loadMeta() {
+  try { const m = JSON.parse(localStorage.getItem('ac_meta_v6') || '{}'); m.discovered = m.discovered || {}; m.achDone = m.achDone || {}; m.achClaimed = m.achClaimed || {}; m.clears = m.clears || {}; return m; }
+  catch { return { discovered:{}, achDone:{}, achClaimed:{}, clears:{} }; }
+}
+function saveMeta(m) { try { localStorage.setItem('ac_meta_v6', JSON.stringify(m)); } catch {} }
+function discover(k) { const m = loadMeta(); if (!m.discovered[k]) { m.discovered[k] = true; saveMeta(m); } }
+function unlockAch(id) { const m = loadMeta(); if (!m.achDone[id]) { m.achDone[id] = true; saveMeta(m); } }
+
+const ACHIEVEMENTS = [
+  { id:'first_win', name:'First Steps', desc:'Win your first duel after curfew.' },
+  { id:'clear_d1',  name:'Club Champion', desc:'Clear LVL 1: Dueling Club.' },
+  { id:'clear_d2',  name:'Greenhouse Hero', desc:'Clear LVL 2: Greenhouse.' },
+  { id:'clear_d3',  name:'Vault Conqueror', desc:'Clear LVL 3: Forbidden Vault.' },
+  { id:'daily_win', name:'Cursed Master', desc:'Beat a Daily Cursed Deck Gauntlet.' },
+  { id:'hard_win',  name:'Blindfolded', desc:'Win a run on Hard mode.' }
+];
+const DAILY_DECKS = [
+  { id:'fortress', name:'Fortress of Wards', hp:52, cards:['aegis_bubble','aegis_bubble','aegis_bubble','iron_skin','iron_skin','ward_slam','ward_slam','ward_slam','patron_light','focus_sip'] },
+  { id:'storm',    name:'Focus Storm',       hp:46, cards:['focus_sip','focus_sip','focus_sip','goblet_gambit','goblet_gambit','stags_charge','stags_charge','cinder_puff','flick_strike','aegis_bubble'] },
+  { id:'hexes',    name:'Cursed Hexes',      hp:50, cards:['disarm_snap','disarm_snap','petrify_gaze','petrify_gaze','serpent_coil','serpent_coil','shatter_ward','shatter_ward','aegis_bubble','focus_sip'] },
+  { id:'fury',     name:'Twin-Strike Fury',  hp:48, cards:['stags_charge','stags_charge','stags_charge','cinder_puff','cinder_puff','shatter_ward','patron_light','aegis_bubble','focus_sip','disarm_snap'] },
+  { id:'briars',   name:'Thorn Briars',      hp:54, cards:['iron_skin','iron_skin','iron_skin','ward_slam','ward_slam','cinder_puff','cinder_puff','patron_light','focus_sip','disarm_snap'] },
+  { id:'gambit',   name:'Blood Gambit',      hp:44, cards:['goblet_gambit','goblet_gambit','goblet_gambit','shatter_ward','shatter_ward','stags_charge','stags_charge','patron_light','patron_light','focus_sip'] },
+  { id:'glass',    name:'Glass Cannon',      hp:40, cards:['shatter_ward','shatter_ward','stags_charge','stags_charge','flick_strike','flick_strike','petrify_gaze','focus_sip','focus_sip','cinder_puff'] },
+  { id:'vamp',     name:'Vampire Ward',      hp:50, cards:['patron_light','patron_light','patron_light','ward_slam','ward_slam','aegis_bubble','aegis_bubble','serpent_coil','focus_sip','cinder_puff'] },
+  { id:'overcast', name:'Overcast Rush',     hp:46, cards:['focus_sip','focus_sip','flick_strike','flick_strike','aegis_bubble','aegis_bubble','cinder_puff','cinder_puff','disarm_snap','serpent_coil'] },
+  { id:'hexblade', name:'Hexblade',          hp:50, cards:['serpent_coil','serpent_coil','serpent_coil','disarm_snap','disarm_snap','petrify_gaze','shatter_ward','ward_slam','focus_sip','aegis_bubble'] }
+];
+const POTIONS = [
+  { id:'pep',   name:'Pepper-Up',  short:'+2 Foc', color:'#f59e0b', focus:2 },
+  { id:'heal',  name:'Wiggenweld', short:'+12 HP', color:'#22c55e', heal:12 },
+  { id:'smoke', name:'Smoke Vial', short:'+10 Wrd',color:'#38bdf8', ward:10 }
+];
+const CURIOS = [
+  { id:'hourglass', name:'Cracked Hourglass', desc:'+1 Focus on Turn 1 of every duel.' },
+  { id:'watch',     name:'Silver Pocket-Watch', desc:'+4 Ward on Turn 1 of every duel.' },
+  { id:'brooch',    name:'Cinder Brooch', desc:'First attack each duel deals +4 dmg.' },
+  { id:'vial',      name:'Vial of Draught', desc:'+8 Max HP and heal 8 HP now.' }
+];
+const SPELLS = {
+  flick_strike:  { id:'flick_strike',  name:'Flick-Strike',   type:'attack', cost:1, dmg:6, desc:'Deal 6 damage.' },
+  aegis_bubble:  { id:'aegis_bubble',  name:'Aegis Bubble',   type:'ward',   cost:1, ward:6, desc:'Gain 6 Ward.' },
+  cinder_puff:   { id:'cinder_puff',   name:'Cinder Puff',    type:'attack', cost:1, dmg:4, ward:3, desc:'4 dmg & 3 Ward.' },
+  focus_sip:     { id:'focus_sip',     name:'Focus Sip',      type:'skill',  cost:0, focus:1, draw:1, desc:'+1 Focus & draw 1.' },
+  disarm_snap:   { id:'disarm_snap',   name:'Disarming Snap', type:'hex',    cost:1, dmg:5, weak:2, desc:'5 dmg & 2 Weak.' },
+  petrify_gaze:  { id:'petrify_gaze',  name:'Petrifying Gaze',type:'hex',    cost:1, vuln:2, ward:4, desc:'2 Vuln & 4 Ward.' },
+  shatter_ward:  { id:'shatter_ward',  name:'Shatter-Ward',   type:'attack', cost:2, dmg:14, vuln:1, desc:'14 dmg & 1 Vuln.' },
+  iron_skin:     { id:'iron_skin',     name:'Iron-Skin',      type:'ward',   cost:2, ward:14, thorns:2, desc:'14 Ward & 2 Thorns.' },
+  ward_slam:     { id:'ward_slam',     name:'Ward Slam',      type:'attack', cost:1, wardDmg:true, desc:'Dmg equal to Ward.' },
+  goblet_gambit: { id:'goblet_gambit', name:"Goblet's Gambit",type:'skill',  cost:0, dmgSelf:4, focus:2, draw:1, desc:'-4 HP: +2 Focus, draw 1.' },
+  stags_charge:  { id:'stags_charge',  name:"Stag's Charge",  type:'attack', cost:1, dmg:5, hits:2, desc:'Deal 5 dmg twice.' },
+  patron_light:  { id:'patron_light',  name:'Patron-Light',   type:'ward',   cost:1, ward:8, heal:4, desc:'8 Ward & heal 4 HP.' },
+  serpent_coil:  { id:'serpent_coil',  name:"Serpent's Coil", type:'hex',    cost:1, dmg:4, weak:1, vuln:1, desc:'4 dmg, 1 Weak, 1 Vuln.' }
+};
+const DRAFT_POOL = ['disarm_snap','petrify_gaze','shatter_ward','iron_skin','ward_slam','goblet_gambit','stags_charge','patron_light','serpent_coil','cinder_puff'];
+const HOUSES = [
+  { id:'lion',    name:'Crimson Lion',    title:'Brave Wizard',   color:'#ef4444', hp:55, bonus:'cinder_puff' },
+  { id:'serpent', name:'Emerald Serpent', title:'Cunning Wizard', color:'#22c55e', hp:48, bonus:'disarm_snap' },
+  { id:'raven',   name:'Bronze Raven',    title:'Quick Wizard',   color:'#3b82f6', hp:46, bonus:'focus_sip' },
+  { id:'badger',  name:'Amber Badger',    title:'Sturdy Wizard',  color:'#f59e0b', hp:60, bonus:'aegis_bubble' }
+];
+const DUNGEON_1 = [
+  { id:'r1', name:'Barnaby Pips',  sub:'Clumsy First-Year',   kind:'student',  color:'#eab308', hp:30, moves:[{name:'Spark Puff',dmg:6},{name:'Trip Shield',ward:5}] },
+  { id:'r2', name:'Cressida Vane', sub:'Sharp Prefect',       kind:'student',  color:'#a855f7', hp:40, moves:[{name:'Sting Hex',dmg:8},{name:'Silk Ward',ward:7},{name:'Jinx Bolt',dmg:6,weak:1}] },
+  { id:'r3', name:'Grumbleton',    sub:'Dungeon Poltergeist', kind:'ghost',    color:'#94a3b8', hp:48, moves:[{name:'Chalk Storm',dmg:9},{name:'Wail Hex',dmg:5,vuln:2},{name:'Dust Shroud',ward:9}] },
+  { id:'r4', name:'Cedric Rook',   sub:'Golden Boy Duelist',  kind:'student',  color:'#f59e0b', hp:56, moves:[{name:'Sun-Lance',dmg:11},{name:'Lion Aegis',ward:10},{name:'Double Flick',dmg:12}] },
+  { id:'r5', name:'The Gargoyle',  sub:"Headmaster's Warden", kind:'gargoyle', color:'#e6b85c', hp:76, boss:true, moves:[{name:'Stone Crush',dmg:14},{name:'Granite Hide',ward:12,thorns:2},{name:'Curfew Roar',dmg:10,weak:2}] }
+];
+const DUNGEON_2 = [
+  { id:'r6',  name:'Mandrake Kid',  sub:'Earplug Apprentice', kind:'student', color:'#22c55e', hp:38, moves:[{name:'Shriek Puff',dmg:8},{name:'Root Sap',ward:7,heal:4}] },
+  { id:'r7',  name:'Venomous Vine', sub:'Greenhouse Creeper', kind:'vine',    color:'#22c55e', hp:48, moves:[{name:'Whip Lash',dmg:10},{name:'Bramble Coat',ward:9,thorns:2},{name:'Sap Hex',dmg:8,weak:2}] },
+  { id:'r8',  name:'Bog-Hound',     sub:'Lantern Beast',      kind:'hound',   color:'#d97706', hp:58, moves:[{name:'Fang Rush',dmg:13},{name:'Iron Howl',dmg:9,vuln:2},{name:'Thick Pelt',ward:11,heal:5}] },
+  { id:'r9',  name:'Hexed Keeper',  sub:'Cursed Caretaker',   kind:'student', color:'#dc2626', hp:68, moves:[{name:'Spade Cleave',dmg:15},{name:'Mud Wall',ward:12,thorns:2},{name:'Fog Hex',dmg:11,weak:2}] },
+  { id:'r10', name:'Elder-Root',    sub:'Greenhouse Boss',    kind:'root',    color:'#4ade80', hp:96, boss:true, moves:[{name:'Root Quake',dmg:17},{name:'Bark Fort',ward:15,thorns:3,heal:6},{name:'Thorn Storm',dmg:13,vuln:2}] }
+];
+const DUNGEON_3 = [
+  { id:'r11', name:'Animated Armour', sub:'Vault Sentinel',    kind:'gargoyle',color:'#94a3b8', hp:54, moves:[{name:'Halberd Swing',dmg:13},{name:'Plate Ward',ward:12,thorns:2}] },
+  { id:'r12', name:'Cursed Grimoire', sub:'Biting Tome',       kind:'ghost',   color:'#c084fc', hp:66, moves:[{name:'Ink Lash',dmg:14,vuln:2},{name:'Parchment Wall',ward:13}] },
+  { id:'r13', name:'Shadow Duelist',  sub:'Midnight Blade',    kind:'student', color:'#ef4444', hp:76, moves:[{name:'Umbra Strike',dmg:17},{name:'Hex Veil',dmg:12,weak:2}] },
+  { id:'r14', name:'Clockwork Owl',   sub:'Vault Watchman',    kind:'hound',   color:'#fbbf24', hp:86, moves:[{name:'Brass Talon',dmg:18,heal:5},{name:'Gear Aegis',ward:15,thorns:3}] },
+  { id:'r15', name:"Headmaster's Shade",sub:'Vault Sovereign', kind:'shade',   color:'#f43f5e', hp:115, boss:true, moves:[{name:'Curfew Decree',dmg:20,vuln:2},{name:'Obsidian Ward',ward:18,thorns:3},{name:'Void Pulse',dmg:16,weak:2}] }
+];
+
+let selectedHouse = HOUSES[0], hardMode = false, state = null, rng = Math.random, timers = [], resetArmed = false;
+function later(fn, ms) { const id = setTimeout(fn, ms); timers.push(id); return id; }
+function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+function pulseVfx(boxId, cls) { const el = document.getElementById(boxId); if (!el) return; el.classList.remove('vfx-attack','vfx-ward','vfx-hex','shake'); void el.offsetWidth; el.classList.add(cls); }
+function spawnBolt(color='#fde047') {
+  const el = document.createElement('div');
+  el.className = 'bolt-vfx';
+  el.innerHTML = `<svg width="26" height="26" viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="4" y="1" width="4" height="10" fill="${color}"/><rect x="1" y="4" width="10" height="4" fill="#ffffff"/></svg>`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 360);
+}
+function showKeywordTip(kind) {
+  const tips = {
+    chain: 'Overcast: Play 3 spells in one turn to fire a free +3 Magic Spark.',
+    weak: 'Weak: Cuts attack damage by 25%.',
+    vuln: 'Vuln: Increases damage taken by 50%.',
+    thorns: 'Thorns: Reflects flat damage back whenever struck.'
+  };
+  setBanner(tips[kind] || '');
+  sfx(520, 0.06, 'sine', 0.03);
+}
+
+function renderTitle() {
+  const meta = loadMeta();
+  document.getElementById('grimoireCount').textContent = `${Object.keys(meta.discovered).length} / 37`;
+  document.getElementById('hudStreak').textContent = meta.streak || 0;
+  const tk = String(todayKey());
+  document.getElementById('chestDot').classList.toggle('hidden', meta.lastChest === tk);
+  document.getElementById('blessingTag').textContent = meta.lastChest === tk ? 'Daily Blessing: +5 Max HP' : '';
+  const unclaimed = ACHIEVEMENTS.filter(a => meta.achDone[a.id] && !meta.achClaimed[a.id]);
+  const tDot = document.getElementById('trophyDot');
+  tDot.classList.toggle('hidden', unclaimed.length === 0); tDot.textContent = unclaimed.length;
+  const toast = document.getElementById('achToast');
+  if (unclaimed.length > 0) {
+    document.getElementById('toastPortrait').innerHTML = pixelWizard(selectedHouse.color, '#fde047', 40, false);
+    document.getElementById('toastTitle').textContent = unclaimed[0].name; toast.classList.remove('hidden');
+  } else toast.classList.add('hidden');
+  const dDeck = DAILY_DECKS[todayKey() % DAILY_DECKS.length];
+  document.getElementById('dailySub').textContent = `3-Duel Gauntlet • ${dDeck.name}`;
+  document.getElementById('heroWizardIcon').innerHTML = pixelWizard('#fde047', '#ffffff', 36, false);
+  const sp = SPELLS[selectedHouse.bonus];
+  document.getElementById('activeHousePortrait').innerHTML = pixelWizard(selectedHouse.color, '#fde047', 44, true);
+  document.getElementById('activeHouseName').textContent = selectedHouse.name;
+  document.getElementById('activeHousePerk').textContent = `${selectedHouse.hp} HP • +1 ${sp.name} (Tap to swap)`;
+  document.getElementById('diffBtn').textContent = hardMode ? 'Hard' : 'Normal';
+}
+
+function claimDailyChest() { const m = loadMeta(), tk = String(todayKey()); if (m.lastChest === tk) { sfx(300, 0.08); return; } m.lastChest = tk; saveMeta(m); sfx(660, 0.14, 'triangle', 0.07); renderTitle(); }
+function openHouses() {
+  const meta = loadMeta();
+  document.getElementById('houseGrid').innerHTML = HOUSES.map(h => {
+    const active = h.id === selectedHouse.id, hc = meta.clears[h.id] || {}, sp = SPELLS[h.bonus];
+    const pip = (ok, col) => `<span class="w-2.5 h-2.5 rounded-full border border-[#161326] ${ok ? col : 'bg-black/15'}"></span>`;
+    return `<button type="button" onclick="pickHouse('${h.id}')" class="w-full hud-pill rounded-2xl p-2.5 text-left ${active ? 'bg-[#fff3c4] ring-2 ring-[#d97706]' : ''}"><div class="flex items-start gap-2.5"><div class="sprite-frame w-12 h-12 rounded-xl flex items-center justify-center shrink-0">${pixelWizard(h.color, '#fde047', 44, false)}</div><div class="min-w-0 flex-1"><div class="flex items-center justify-between gap-1"><div class="font-pixel text-xs font-bold text-[#161326]">${h.name}</div><div class="flex gap-1">${pip(hc.d1,'bg-amber-400')}${pip(hc.d2,'bg-emerald-500')}${pip(hc.d3,'bg-rose-500')}${pip(hc.daily,'bg-purple-500')}</div></div><div class="text-[11px] font-semibold text-[#6b647d]">${h.hp} HP • ${h.title}</div><div class="mt-1 rounded-lg bg-[#f2e6cf] border border-[#161326]/20 px-2 py-1 text-[10px] leading-snug"><span class="font-extrabold text-[#9a3412]">Bonus: ${sp.name} (${sp.cost})</span> — ${sp.desc}</div></div></div></button>`;
+  }).join('');
+  document.getElementById('houseModal').classList.remove('hidden');
+}
+function pickHouse(id) { selectedHouse = HOUSES.find(h => h.id === id) || HOUSES[0]; sfx(480, 0.07, 'sine', 0.05); renderTitle(); openHouses(); }
+function openGrimoire() {
+  resetArmed = false;
+  const btn = document.getElementById('resetSaveBtn'); if (btn) btn.textContent = 'Reset Save';
+  const m = loadMeta(), allRivals = [...DUNGEON_1, ...DUNGEON_2, ...DUNGEON_3];
+  const spellItems = Object.values(SPELLS).map(s => `<div class="hud-pill rounded-xl p-2 flex justify-between items-center ${m.discovered['s_'+s.id] ? '' : 'opacity-45'}"><span class="font-bold">${m.discovered['s_'+s.id] ? s.name : '???'}</span><span class="font-pixel text-[9px] text-[#b45309]">${m.discovered['s_'+s.id] ? s.type : 'Locked'}</span></div>`).join('');
+  const rivalItems = allRivals.map(r => `<div class="hud-pill rounded-xl p-2 flex justify-between items-center ${m.discovered['e_'+r.id] ? '' : 'opacity-45'}"><span class="font-bold">${m.discovered['e_'+r.id] ? r.name : '???'}</span><span class="text-[10px] text-[#6b647d]">${m.discovered['e_'+r.id] ? r.sub : 'Locked'}</span></div>`).join('');
+  document.getElementById('grimoireGrid').innerHTML = `<div class="font-pixel text-[10px] text-[#b45309] mb-1">SPELLS</div>${spellItems}<div class="font-pixel text-[10px] text-[#b45309] mt-3 mb-1">RIVALS</div>${rivalItems}`;
+  document.getElementById('grimoireModal').classList.remove('hidden');
+}
+function resetSaveData() {
+  const btn = document.getElementById('resetSaveBtn');
+  if (!resetArmed) { resetArmed = true; btn.textContent = 'Tap Again to Wipe'; return; }
+  localStorage.removeItem('ac_meta_v6'); resetArmed = false; openGrimoire(); renderTitle();
+}
+function openTrophies() {
+  const m = loadMeta();
+  document.getElementById('trophyList').innerHTML = ACHIEVEMENTS.map(a => {
+    const done = !!m.achDone[a.id], claimed = !!m.achClaimed[a.id];
+    const btn = done && !claimed ? `<button type="button" onclick="claimAch('${a.id}')" class="btn-3d btn-gold px-2.5 py-1 rounded-lg font-pixel text-[9px] font-bold">Claim</button>` : `<span class="font-pixel text-[9px] ${claimed ? 'text-emerald-700' : 'text-[#6b647d]'}">${claimed ? 'Done' : 'Locked'}</span>`;
+    return `<div class="hud-pill rounded-xl p-2.5 flex items-center justify-between gap-2"><div><div class="font-pixel text-xs font-bold text-[#161326]">${a.name}</div><div class="text-[11px] text-[#6b647d]">${a.desc}</div></div>${btn}</div>`;
+  }).join('');
+  document.getElementById('trophyModal').classList.remove('hidden');
+}
+function claimAch(id) { const m = loadMeta(); m.achClaimed[id] = true; saveMeta(m); sfx(720, 0.14, 'triangle', 0.06); openTrophies(); renderTitle(); }
+function toggleDifficulty() { hardMode = !hardMode; renderTitle(); }
+function openHelp() { document.getElementById('helpModal').classList.remove('hidden'); }
+function openChangelog() { document.getElementById('changelogModal').classList.remove('hidden'); }
+function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function startRun(mode) {
+  clearTimers();
+  const isDaily = mode === 'daily';
+  rng = isDaily ? makeRng(todayKey()) : Math.random;
+  const dDeck = isDaily ? DAILY_DECKS[todayKey() % DAILY_DECKS.length] : null;
+  const ladder = isDaily ? [DUNGEON_1[2], DUNGEON_2[3], DUNGEON_3[4]] : (mode === 'dungeon3' ? DUNGEON_3 : (mode === 'dungeon2' ? DUNGEON_2 : DUNGEON_1));
+  const starter = isDaily ? dDeck.cards : ['flick_strike','flick_strike','flick_strike','flick_strike','aegis_bubble','aegis_bubble','aegis_bubble','cinder_puff','cinder_puff','focus_sip', selectedHouse.bonus];
+  starter.forEach(id => discover('s_' + id));
+  const meta = loadMeta(), chestBonus = meta.lastChest === String(todayKey()) ? 5 : 0;
+  const maxHp = (isDaily ? dDeck.hp : selectedHouse.hp) + chestBonus;
+  state = {
+    phase:'player_turn', mode, dDeck, ladder, round:0, turns:0, duelTurn:0,
+    house:selectedHouse, maxHp, hp:maxHp, maxFocus:3, focus:3, ward:0, weak:0, vuln:0, thorns:0,
+    curio:null, firstAtkUsed:false, chain:0, enraged:false, potions:[POTIONS[Math.floor(rng() * POTIONS.length)]],
+    masterDeck: starter.map(id => SPELLS[id]), draw:[], hand:[], discard:[],
+    enemy:null, enemyHp:0, enemyMaxHp:0, enemyWard:0, enemyWeak:0, enemyVuln:0, enemyThorns:0, enemyMove:null
+  };
+  closeModal('endModal'); document.getElementById('homeHud').classList.add('hidden'); document.getElementById('achToast').classList.add('hidden'); document.getElementById('titleScreen').classList.add('hidden'); document.getElementById('combatScreen').classList.remove('hidden'); startDuel();
+}
+function startDuel() {
+  clearTimers(); const tpl = state.ladder[state.round];
+  if (!tpl) { finishRun(true); return; }
+  discover('e_' + tpl.id);
+  state.enemy = tpl; state.enemyMaxHp = tpl.hp; state.enemyHp = tpl.hp;
+  state.enemyWard = 0; state.enemyWeak = 0; state.enemyVuln = 0; state.enemyThorns = 0;
+  state.ward = 0; state.weak = 0; state.vuln = 0; state.thorns = 0;
+  state.duelTurn = 0; state.firstAtkUsed = false; state.enraged = false;
+  state.draw = shuffle(state.masterDeck); state.hand = []; state.discard = [];
+  pickEnemyMove(); beginPlayerTurn();
+}
+function pickEnemyMove() { state.enemyMove = state.enemy.moves[Math.floor(rng() * state.enemy.moves.length)]; }
+function drawCards(n) { for (let i = 0; i < n; i++) { if (state.draw.length === 0) { if (state.discard.length === 0) break; state.draw = shuffle(state.discard); state.discard = []; } state.hand.push(state.draw.pop()); } }
+function beginPlayerTurn() {
+  state.phase = 'player_turn'; state.turns++; state.duelTurn++; state.chain = 0;
+  state.focus = state.maxFocus + (state.duelTurn === 1 && state.curio && state.curio.id === 'hourglass' ? 1 : 0);
+  state.ward = (state.duelTurn === 1 && state.curio && state.curio.id === 'watch' ? 4 : 0);
+  state.hand = []; drawCards(5); sfx(340, 0.06, 'sine', 0.03);
+  setBanner(state.dDeck ? `Daily Deck: ${state.dDeck.name} • Chain 3 for Overcast!` : `Your turn — Chain 3 spells for Overcast (+3 Spark)!`);
+  renderCombat();
+}
+function usePotion(idx) {
+  if (!state || state.phase !== 'player_turn') return;
+  const p = state.potions[idx]; if (!p) return; state.potions.splice(idx, 1);
+  if (p.focus) { state.focus += p.focus; floatText('playerBox', `+${p.focus} Focus`, '#facc15'); }
+  if (p.heal) { const h = Math.min(state.maxHp - state.hp, p.heal); state.hp += h; floatText('playerBox', `+${h} HP`, '#4ade80'); }
+  if (p.ward) { state.ward += p.ward; floatText('playerBox', `+${p.ward} Ward`, '#38bdf8'); pulseVfx('playerBox','vfx-ward'); }
+  sfx(580, 0.12, 'sine', 0.06); setBanner(`Drank ${p.name}!`); renderCombat();
+}
+function floatText(boxId, text, color) { const box = document.getElementById(boxId); if (!box) return; const el = document.createElement('div'); el.className = 'float-num text-sm'; el.style.color = color; el.textContent = text; box.appendChild(el); setTimeout(() => el.remove(), 850); }
+function checkEnrage() { if (state.enemy.boss && !state.enraged && state.enemyHp > 0 && state.enemyHp <= state.enemyMaxHp * 0.5) { state.enraged = true; floatText('enemyBox', 'ENRAGED! +3 DMG', '#ef4444'); sfx(120, 0.25, 'sawtooth', 0.07); } }
+function dealDamageToEnemy(raw) {
+  spawnBolt('#fde047');
+  let dmg = Number(raw) || 0;
+  if (state.curio && state.curio.id === 'brooch' && !state.firstAtkUsed) { dmg += 4; state.firstAtkUsed = true; }
+  if (state.weak > 0) dmg = Math.floor(dmg * 0.75); if (state.enemyVuln > 0) dmg = Math.floor(dmg * 1.5);
+  const blocked = Math.min(state.enemyWard, dmg); state.enemyWard -= blocked;
+  const hpDmg = Math.max(0, dmg - blocked); state.enemyHp = Math.max(0, state.enemyHp - hpDmg);
+  pulseVfx('enemyBox', 'vfx-attack'); floatText('enemyBox', hpDmg > 0 ? `-${hpDmg}` : 'Blocked', hpDmg > 0 ? '#f87171' : '#38bdf8');
+  sfx(hpDmg > 0 ? 210 : 440, 0.11, 'sawtooth', 0.05);
+  if (state.enemyThorns > 0 && hpDmg > 0 && state.enemyHp > 0) dealDamageToPlayer(state.enemyThorns, true);
+  checkEnrage();
+}
+function dealDamageToPlayer(raw, ignoreEnrage=false) {
+  let dmg = Number(raw) || 0;
+  if (!ignoreEnrage && state.enraged) dmg += 3;
+  if (!ignoreEnrage && state.enemyWeak > 0) dmg = Math.floor(dmg * 0.75);
+  if (state.vuln > 0) dmg = Math.floor(dmg * 1.5);
+  const blocked = Math.min(state.ward, dmg); state.ward -= blocked;
+  const hpDmg = Math.max(0, dmg - blocked); state.hp = Math.max(0, state.hp - hpDmg);
+  pulseVfx('playerBox', 'shake'); floatText('playerBox', hpDmg > 0 ? `-${hpDmg}` : 'Blocked', hpDmg > 0 ? '#f87171' : '#38bdf8');
+  sfx(hpDmg > 0 ? 145 : 380, 0.13, 'square', 0.05);
+  if (state.thorns > 0 && hpDmg > 0 && !ignoreEnrage) { state.enemyHp = Math.max(0, state.enemyHp - state.thorns); floatText('enemyBox', `-${state.thorns} Thorns`, '#4ade80'); }
+}
+function forceOpenRewardFallback() {
+  try {
+    if (!state) return;
+    if (state.round + 1 >= state.ladder.length) { finishRun(true); return; }
+    state.hp = Math.min(state.maxHp, state.hp + 8);
+    if (state.potions.length < 2 && POTIONS.length) {
+      state.potions.push(POTIONS[Math.floor(rng() * POTIONS.length)] || POTIONS[0]);
+    }
+    document.getElementById('rewardHpText').textContent = `${state.hp}/${state.maxHp}`;
+    const choices = shuffle(DRAFT_POOL).slice(0, 3).map(id => SPELLS[id]).filter(Boolean);
+    document.getElementById('rewardCards').innerHTML = choices.map(c => `<button type="button" onclick="pickReward('${c.id}')" class="spell-card type-${c.type} p-3 text-left flex flex-col gap-1"><div class="flex justify-between items-center gap-1"><span class="font-pixel text-[9px] uppercase text-[#6b647d]">${c.type}</span><span class="cost-gem w-5 h-5 rounded-full inline-flex items-center justify-center font-pixel text-[10px] font-bold">${c.cost}</span></div><div class="font-pixel text-xs font-bold text-[#161326]">${c.name}</div><div class="text-[11px] font-semibold text-[#4b4559]">${c.desc}</div></button>`).join('');
+    document.getElementById('rewardModal').classList.remove('hidden');
+  } catch (err) {
+    setBanner('Reward error: ' + (err && err.message ? err.message : err));
+  }
+}
+function playCard(idx) {
+  if (!state || state.phase !== 'player_turn') return;
+  const card = state.hand[idx]; if (!card || card.cost > state.focus) return;
+  state.focus -= card.cost; state.hand.splice(idx, 1); state.discard.push(card);
+  if (card.dmgSelf) { state.hp = Math.max(1, state.hp - card.dmgSelf); floatText('playerBox', `-${card.dmgSelf}`, '#f87171'); }
+  if (card.ward) { state.ward += card.ward; floatText('playerBox', `+${card.ward} Ward`, '#38bdf8'); pulseVfx('playerBox','vfx-ward'); sfx(520, 0.09, 'sine'); }
+  if (card.heal) { const h = Math.min(state.maxHp - state.hp, card.heal); state.hp += h; floatText('playerBox', `+${h} HP`, '#4ade80'); }
+  if (card.thorns) { state.thorns += card.thorns; floatText('playerBox', `+${card.thorns} Thorns`, '#4ade80'); }
+  if (card.focus) { state.focus += card.focus; floatText('playerBox', `+${card.focus} Focus`, '#facc15'); }
+  if (card.draw) drawCards(card.draw);
+  if (card.wardDmg && state.enemyHp > 0) dealDamageToEnemy(state.ward);
+  if (card.dmg) { for (let i = 0; i < (card.hits || 1); i++) { if (state.enemyHp > 0) dealDamageToEnemy(card.dmg); } }
+  if (card.weak) { state.enemyWeak += card.weak; floatText('enemyBox', `+${card.weak} Weak`, '#c084fc'); pulseVfx('enemyBox','vfx-hex'); }
+  if (card.vuln) { state.enemyVuln += card.vuln; floatText('enemyBox', `+${card.vuln} Vuln`, '#fb923c'); pulseVfx('enemyBox','vfx-hex'); }
+  state.chain++; let msg = `You cast ${card.name}!`;
+  if (state.chain === 3 && state.enemyHp > 0) { state.chain = 0; dealDamageToEnemy(3); msg = `OVERCAST! Free +3 Magic Spark!`; sfx(780, 0.14, 'triangle', 0.07); }
+  setBanner(msg); renderCombat();
+  if (state.enemyHp <= 0) {
+    state.phase = 'reward';
+    later(() => { try { onDuelWin(); } catch { forceOpenRewardFallback(); } }, 260);
+  }
+}
+function endPlayerTurn() {
+  if (!state) return;
+  if (state.enemyHp <= 0 || state.phase === 'reward') { forceOpenRewardFallback(); return; }
+  if (state.phase !== 'player_turn') return;
+  state.phase = 'enemy_resolving'; state.discard.push(...state.hand); state.hand = [];
+  if (state.weak > 0) state.weak--; if (state.vuln > 0) state.vuln--;
+  setBanner(`${state.enemy.name} prepares to cast...`); renderCombat();
+  later(() => {
+    const m = state.enemyMove, dmgShow = m.dmg ? (m.dmg + (state.enraged ? 3 : 0)) : 0;
+    const parts = [dmgShow ? `${dmgShow} dmg` : '', m.ward ? `+${m.ward} Ward` : '', m.heal ? `+${m.heal} HP` : '', m.weak ? `${m.weak} Weak` : '', m.vuln ? `${m.vuln} Vuln` : '', m.thorns ? `+${m.thorns} Thorns` : ''].filter(Boolean).join(', ');
+    setBanner(`${state.enemy.name} casts ${m.name} (${parts})!`); state.enemyWard = 0;
+    later(() => {
+      if (m.ward) { state.enemyWard += m.ward; floatText('enemyBox', `+${m.ward} Ward`, '#38bdf8'); }
+      if (m.heal) { const h = Math.min(state.enemyMaxHp - state.enemyHp, m.heal); state.enemyHp += h; floatText('enemyBox', `+${h} HP`, '#4ade80'); }
+      if (m.thorns) { state.enemyThorns += m.thorns; floatText('enemyBox', `+${m.thorns} Thorns`, '#4ade80'); }
+      if (m.dmg) dealDamageToPlayer(m.dmg);
+      if (m.weak) { state.weak += m.weak; floatText('playerBox', `+${m.weak} Weak`, '#c084fc'); }
+      if (m.vuln) { state.vuln += m.vuln; floatText('playerBox', `+${m.vuln} Vuln`, '#fb923c'); }
+      if (state.enemyWeak > 0) state.enemyWeak--; if (state.enemyVuln > 0) state.enemyVuln--;
+      renderCombat();
+      if (state.hp <= 0) later(() => finishRun(false), 520);
+      else later(() => { pickEnemyMove(); beginPlayerTurn(); }, 620);
+    }, 580);
+  }, 340);
+}
+function onDuelWin() {
+  try { sfx(660, 0.14, 'triangle', 0.07); } catch {}
+  try { unlockAch('first_win'); } catch {}
+  forceOpenRewardFallback();
+}
+function afterReward() {
+  try { closeModal('rewardModal'); } catch {}
+  try {
+    if (state.round === 1 && !state.curio) {
+      const picks = shuffle(CURIOS).slice(0, 3).filter(Boolean);
+      document.getElementById('curioChoices').innerHTML = picks.map(c => `<button type="button" onclick="pickCurio('${c.id}')" class="hud-pill w-full rounded-2xl p-3 text-left flex flex-col gap-0.5"><div class="font-pixel text-xs font-bold text-[#b45309]">${c.name}</div><div class="text-[11px] font-semibold text-[#4b4559]">${c.desc}</div></button>`).join('');
+      document.getElementById('curioModal').classList.remove('hidden');
+      return;
+    }
+  } catch (err) {
+    setBanner('Curio skip: ' + err.message);
+  }
+  state.round++; startDuel();
+}
+function pickReward(id) { try { discover('s_' + id); } catch {} if (SPELLS[id]) state.masterDeck.push(SPELLS[id]); afterReward(); }
+function skipRewardHeal() { state.hp = Math.min(state.maxHp, state.hp + 15); afterReward(); }
+function pickCurio(id) { state.curio = CURIOS.find(c => c.id === id) || null; if (state.curio) { try { discover('c_' + id); } catch {} if (state.curio.id === 'vial') { state.maxHp += 8; state.hp = Math.min(state.maxHp, state.hp + 8); } } try { closeModal('curioModal'); } catch {} state.round++; startDuel(); }
+function finishRun(won) {
+  clearTimers(); state.phase = 'end'; const isDaily = state.mode === 'daily';
+  document.getElementById('endPortrait').innerHTML = won ? pixelWizard(state.house.color, '#fde047', 52, true) : pixelRival(state.enemy.kind, state.enemy.color, 52);
+  const par = isDaily ? 10 : 18, grade = !won ? 'F' : (state.turns <= par ? 'S' : (state.turns <= par + 6 ? 'A' : 'B'));
+  const trail = Array.from({length: state.ladder.length}, (_, i) => won ? (i === state.ladder.length - 1 ? '🏆' : '⚔️') : (i < state.round ? '⚔️' : (i === state.round ? '💀' : '⬜'))).join('');
+  document.getElementById('endTitle').textContent = won ? `Victory! (Rank ${grade})` : 'Defeated!';
+  const modeLabel = state.mode === 'dungeon3' ? 'LVL 3 Vault' : (state.mode === 'dungeon2' ? 'LVL 2 Greenhouse' : (isDaily ? `Daily: ${state.dDeck.name}` : 'LVL 1 Dueling Club'));
+  document.getElementById('endDesc').textContent = won ? `Cleared ${modeLabel} in ${state.turns} turns with ${state.hp}/${state.maxHp} HP left.` : `Fell on Round ${state.round + 1}/${state.ladder.length} in ${modeLabel}.`;
+  const trailEl = document.getElementById('dailyTrail'); trailEl.textContent = trail; trailEl.classList.remove('hidden');
+  const meta = loadMeta(); meta.clears[state.house.id] = meta.clears[state.house.id] || {};
+  if (won) {
+    if (state.mode === 'dungeon1') { meta.clears[state.house.id].d1 = true; meta.achDone.clear_d1 = true; }
+    if (state.mode === 'dungeon2') { meta.clears[state.house.id].d2 = true; meta.achDone.clear_d2 = true; }
+    if (state.mode === 'dungeon3') { meta.clears[state.house.id].d3 = true; meta.achDone.clear_d3 = true; }
+    if (hardMode) meta.achDone.hard_win = true;
+    if (isDaily) { meta.clears[state.house.id].daily = true; meta.achDone.daily_win = true; const tk = String(todayKey()); if (meta.lastDaily !== tk) { meta.streak = (meta.streak || 0) + 1; meta.lastDaily = tk; } }
+    saveMeta(meta);
+  }
+  if (isDaily || (won && state.mode === 'dungeon3')) {
+    document.getElementById('shareWrap').classList.remove('hidden'); document.getElementById('shareBtn').textContent = 'Share Result';
+    window._lastShare = isDaily
+      ? `After Curfew Daily (${todayKey()})
+${trail} Rank ${grade}
+Deck: ${state.dDeck.name} • ${state.turns} turns • Streak: ${meta.streak || 0}`
+      : `After Curfew LVL 3 VAULT CLEARED!
+${state.house.name} • Rank ${grade} • ${state.turns} turns • ${state.hp}/${state.maxHp} HP`;
+  } else document.getElementById('shareWrap').classList.add('hidden');
+  document.getElementById('endModal').classList.remove('hidden');
+}
+function quickRematch() { if (state) startRun(state.mode); }
+function copyShareText(text, btnId) {
+  const full = `${text}\n${window.location.href}`;
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(full).then(() => {
+      const b = document.getElementById(btnId);
+      if (b) b.textContent = 'Copied!';
+    }).catch(() => {});
+  }
+}
+function shareGame() {
+  const text = 'After Curfew — browser dueling roguelite';
+  const url = window.location.href;
+  if (navigator.share) {
+    navigator.share({ title: 'After Curfew', text, url }).catch(() => {});
+    return;
+  }
+  copyShareText(text, 'titleShareBtn');
+}
+function shareResult() {
+  const text = window._lastShare || 'Playing After Curfew!';
+  const url = window.location.href;
+  if (navigator.share) {
+    navigator.share({ title: 'After Curfew', text, url }).catch(() => {});
+    return;
+  }
+  copyShareText(text, 'shareBtn');
+}
+function copyShare() { shareResult(); }
+function backToTitle() { clearTimers(); closeModal('endModal'); document.getElementById('combatScreen').classList.add('hidden'); document.getElementById('homeHud').classList.remove('hidden'); document.getElementById('titleScreen').classList.remove('hidden'); renderTitle(); }
+function setBanner(t) { document.getElementById('combatBanner').textContent = t; }
+window.addEventListener('error', (ev) => {
+  try { setBanner(`ERR: ${ev.message} (line ${ev.lineno})`); } catch {}
+});
+function statusPills(w, v, t) {
+  let s = '';
+  if (w > 0) s += `<button type="button" onclick="showKeywordTip('weak')" class="text-[9px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-900 border border-[#161326] font-extrabold">Weak ${w}</button>`;
+  if (v > 0) s += `<button type="button" onclick="showKeywordTip('vuln')" class="text-[9px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-900 border border-[#161326] font-extrabold">Vuln ${v}</button>`;
+  if (t > 0) s += `<button type="button" onclick="showKeywordTip('thorns')" class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-[#161326] font-extrabold">Thorns ${t}</button>`;
+  return s;
+}
+function renderCombat() {
+  if (!state) return;
+  const label = state.mode === 'dungeon3' ? 'LVL 3 Vault' : (state.mode === 'dungeon2' ? 'LVL 2 Greenhouse' : (state.mode === 'daily' ? 'Daily Gauntlet' : 'LVL 1 Dueling Club'));
+  document.getElementById('subHeader').textContent = `${label} • Round ${state.round+1}/${state.ladder.length}${hardMode ? ' • HARD' : ''}`;
+  document.getElementById('deckCount').textContent = state.masterDeck.length;
+  const chips = [];
+  if (state.dDeck) chips.push(`<span class="px-2 py-0.5 rounded-full bg-purple-200 border-2 border-[#161326] text-purple-950 font-bold">${state.dDeck.name}</span>`);
+  if (state.curio) chips.push(`<span class="px-2 py-0.5 rounded-full bg-amber-200 border-2 border-[#161326] text-amber-950 font-bold">${state.curio.name}</span>`);
+  document.getElementById('curioBar').innerHTML = chips.join('');
+  document.getElementById('potionBelt').innerHTML = state.potions.map((p, i) => `<button type="button" onclick="usePotion(${i})" ${state.phase !== 'player_turn' ? 'disabled' : ''} class="hud-pill rounded-xl px-2 py-1 flex items-center gap-1 text-[10px] font-extrabold" title="${p.name}"><span class="w-2.5 h-2.5 rounded-full border border-[#161326]" style="background:${p.color}"></span>${p.short}</button>`).join('');
+  document.getElementById('playerBadge').textContent = state.phase === 'player_turn' ? 'Your Turn' : 'Defending';
+  document.getElementById('playerAvatar').innerHTML = pixelWizard(state.house.color, '#fde047', 54, true);
+  document.getElementById('playerName').textContent = state.house.name; document.getElementById('playerSub').textContent = state.house.title;
+  document.getElementById('playerHpText').textContent = `${state.hp}/${state.maxHp}`; document.getElementById('playerHpBar').style.width = `${Math.max(0,(state.hp/state.maxHp)*100)}%`;
+  document.getElementById('playerWardText').textContent = state.ward > 0 ? `Ward ${state.ward}` : ''; document.getElementById('playerStatus').innerHTML = statusPills(state.weak, state.vuln, state.thorns);
+  const eAv = document.getElementById('enemyAvatar'); eAv.innerHTML = pixelRival(state.enemy.kind, state.enemy.color, 54); eAv.classList.toggle('enraged-frame', state.enraged);
+  document.getElementById('enemyName').textContent = state.enemy.name; document.getElementById('enemySub').textContent = state.enraged ? 'ENRAGED (+3 DMG)' : state.enemy.sub;
+  document.getElementById('enemyHpText').textContent = `${state.enemyHp}/${state.enemyMaxHp}`; document.getElementById('enemyHpBar').style.width = `${Math.max(0,(state.enemyHp/state.enemyMaxHp)*100)}%`;
+  document.getElementById('enemyWardText').textContent = state.enemyWard > 0 ? `Ward ${state.enemyWard}` : ''; document.getElementById('enemyStatus').innerHTML = statusPills(state.enemyWeak, state.enemyVuln, state.enemyThorns);
+  const intentEl = document.getElementById('enemyIntent');
+  if (hardMode) intentEl.textContent = 'Hidden (???)';
+  else { const m = state.enemyMove, d = m.dmg ? m.dmg + (state.enraged ? 3 : 0) : 0; intentEl.textContent = d ? `${m.name} (${d})` : (m.ward ? `${m.name} (+${m.ward})` : m.name); }
+  document.getElementById('focusText').textContent = `${state.focus}/${state.maxFocus}`;
+  document.getElementById('focusDots').innerHTML = Array.from({length: Math.max(state.maxFocus, state.focus)}, (_, i) => `<span class="w-3 h-3 rounded-full border-2 border-[#161326] ${i < state.focus ? 'bg-[#ffd86b]' : 'bg-[#e5dcc5]'}"></span>`).join('');
+  document.getElementById('chainBadge').textContent = `Chain ${state.chain}/3`; document.getElementById('drawCount').textContent = state.draw.length;
+  document.getElementById('endTurnBtn').disabled = state.phase !== 'player_turn';
+  document.getElementById('handArea').innerHTML = state.hand.map((c, i) => {
+    const canPlay = state.phase === 'player_turn' && c.cost <= state.focus;
+    return `<button type="button" onclick="playCard(${i})" ${canPlay ? '' : 'disabled'} class="spell-card type-${c.type} p-2.5 text-left flex flex-col gap-1 min-h-[92px]"><div class="flex items-center justify-between gap-1"><span class="font-pixel text-[9px] uppercase text-[#6b647d]">${c.type}</span><span class="cost-gem w-5 h-5 rounded-full inline-flex items-center justify-center font-pixel text-[10px] font-bold">${c.cost}</span></div><div class="font-pixel text-[11px] font-bold text-[#161326] leading-tight">${c.name}</div><div class="text-[11px] font-semibold text-[#4b4559] leading-snug">${c.desc}</div></button>`;
+  }).join('');
+}
+function openDeck() {
+  if (!state) return; const counts = {}; state.masterDeck.forEach(c => { counts[c.id] = (counts[c.id] || 0) + 1; });
+  document.getElementById('deckGrid').innerHTML = Object.keys(counts).map(id => { const c = SPELLS[id]; return `<div class="spell-card type-${c.type} p-2.5 flex flex-col gap-1"><div class="flex justify-between font-pixel text-[9px]"><span class="uppercase text-[#6b647d]">${c.type}</span><span class="text-[#b45309]">${c.cost} • ×${counts[id]}</span></div><div class="font-pixel text-[11px] font-bold text-[#161326]">${c.name}</div><div class="text-[10px] font-semibold text-[#4b4559]">${c.desc}</div></div>`; }).join('');
+  document.getElementById('deckModal').classList.remove('hidden');
+}
+renderTitle();
+</script>
+</body>
+</html>
