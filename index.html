@@ -638,18 +638,26 @@ function onDuelWin() {
   document.getElementById('rewardModal').classList.remove('hidden');
 }
 function afterReward() {
-  closeModal('rewardModal');
-  if (state.round === 1 && !state.curio) {
-    const picks = shuffle(CURIOS).slice(0, 3);
-    document.getElementById('curioChoices').innerHTML = picks.map(c => `<button type="button" onclick="pickCurio('${c.id}')" class="hud-pill w-full rounded-2xl p-3 text-left flex flex-col gap-0.5"><div class="font-pixel text-xs font-bold text-[#b45309]">${c.name}</div><div class="text-[11px] font-semibold text-[#4b4559]">${c.desc}</div></button>`).join('');
-    document.getElementById('curioModal').classList.remove('hidden'); return;
+  try { closeModal('rewardModal'); } catch {}
+  try {
+    if (state.round === 1 && !state.curio) {
+      const picks = shuffle(CURIOS).slice(0, 3).filter(Boolean);
+      document.getElementById('curioChoices').innerHTML = picks.map(c =>
+        `<button type="button" onclick="pickCurio('${c.id}')" class="hud-pill w-full rounded-2xl p-3 text-left flex flex-col gap-0.5"><div class="font-pixel text-xs font-bold text-[#b45309]">${c.name}</div><div class="text-[11px] font-semibold text-[#4b4559]">${c.desc}</div></button>`
+      ).join('');
+      document.getElementById('curioModal').classList.remove('hidden');
+      return;
+    }
+  } catch (err) {
+    setBanner('Curio skip: ' + err.message);
   }
-  state.round++; startDuel();
+  state.round++;
+  startDuel();
 }
-function pickReward(id) { discover('s_' + id); state.masterDeck.push(SPELLS[id]); afterReward(); }
+function pickReward(id) { try { discover('s_' + id); } catch {} if (SPELLS[id]) state.masterDeck.push(SPELLS[id]); afterReward(); }
 function skipRewardHeal() { state.hp = Math.min(state.maxHp, state.hp + 15); afterReward(); }
-function pickCurio(id) { state.curio = CURIOS.find(c => c.id === id); discover('c_' + id); if (state.curio && state.curio.id === 'vial') { state.maxHp += 8; state.hp = Math.min(state.maxHp, state.hp + 8); } closeModal('curioModal'); state.round++; startDuel(); }
-function finishRun(won) {
+function pickCurio(id) { state.curio = CURIOS.find(c => c.id === id) || null; if (state.curio) { try { discover('c_' + id); } catch {} if (state.curio.id === 'vial') { state.maxHp += 8; state.hp = Math.min(state.maxHp, state.hp + 8); } } try { closeModal('curioModal'); } catch {} state.round++; startDuel(); }
+  function finishRun(won) {
   clearTimers(); state.phase = 'end'; const isDaily = state.mode === 'daily';
   document.getElementById('endPortrait').innerHTML = won ? pixelWizard(state.house.color, '#fde047', 52, true) : pixelRival(state.enemy.kind, state.enemy.color, 52);
   const par = isDaily ? 10 : 18, grade = !won ? 'F' : (state.turns <= par ? 'S' : (state.turns <= par + 6 ? 'A' : 'B'));
